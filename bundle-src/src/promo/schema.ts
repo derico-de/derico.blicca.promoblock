@@ -42,6 +42,7 @@ import {
   SIDE_BY_SIDE,
   text,
 } from './data';
+import { placeholderOf } from './placeholders';
 import {
   CopyBottomIcon,
   CopyMiddleIcon,
@@ -152,9 +153,13 @@ function copyPositionField() {
 function ctaProperties(slot: 'primary' | 'secondary') {
   const label = slot === 'primary' ? 'Primary' : 'Secondary';
   return {
-    [`cta_${slot}_label`]: { title: `${label} action label` },
+    [`cta_${slot}_label`]: {
+      title: `${label} action label`,
+      placeholder: placeholderOf(`cta_${slot}_label`),
+    },
     [`cta_${slot}_link`]: {
       title: `${label} action link`,
+      placeholder: placeholderOf('link'),
       // Free text, not `object_browser`: neither host implements
       // `allowExternals`, so a picker cannot express the mailto: the first
       // reference case needs. `promo_link` wraps the host's OWN registered
@@ -231,11 +236,17 @@ export function PromoSchema({
     properties: {
       // Aurora's spellings on disk, the author's words in the sidebar — so a
       // teaser<->promo migration stays a rename-free copy.
-      head_title: { title: 'Kicker' },
-      title: { title: 'Title' },
+      // An empty field shows its placeholder; the canvas shows the same word
+      // in the slot (`placeholders.ts`).
+      head_title: { title: 'Kicker', placeholder: placeholderOf('head_title') },
+      title: { title: 'Title', placeholder: placeholderOf('title') },
       // The host's multi-line field. Blicca registers `textarea`; Aurora
       // proper does not, and there the description is a single line.
-      description: { title: 'Description', widget: 'textarea' },
+      description: {
+        title: 'Description',
+        widget: 'textarea',
+        placeholder: placeholderOf('description'),
+      },
 
       // Named `image` DELIBERATELY: it is the name on disk, the one the server
       // half reads, and the one a teaser<->promo copy keeps. Do not "fix" it by
@@ -273,6 +284,7 @@ export function PromoSchema({
         description:
           'Makes the whole promo clickable. Ignored while either action has a label.',
         widget: 'promo_link',
+        placeholder: placeholderOf('link'),
       },
 
       blockWidth: {

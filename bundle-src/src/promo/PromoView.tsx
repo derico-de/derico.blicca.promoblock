@@ -39,15 +39,20 @@
  * indentation.
  */
 import {
-  actions,
+  action,
   cardLink,
   copyPosition,
+  CTA_SLOTS,
   DEFAULT_COPY_POSITION,
   effectiveAlign,
   imageSrc,
+  labelOf,
   text,
+  variantOf,
+  type Action,
   type PromoData,
 } from './data';
+import type { PromoPlaceholders } from './placeholders';
 
 export type PromoViewProps = {
   data?: PromoData;
@@ -56,7 +61,46 @@ export type PromoViewProps = {
    * see `linkProps` below.
    */
   isEditMode?: boolean;
+  /** Set by `edit`: the word an empty slot shows greyed in the canvas. */
+  placeholders?: PromoPlaceholders;
 };
+
+const PLACEHOLDER_CLASS = ' promo-placeholder';
+
+type Slot = { words: string; modifier: string };
+
+/** The author's words, or the placeholder of an empty slot. */
+function slotOf(authored: string, placeholder?: string): Slot {
+  if (authored || !placeholder) return { words: authored, modifier: '' };
+  return { words: placeholder, modifier: PLACEHOLDER_CLASS };
+}
+
+type ShownAction = Action & { modifier: string };
+
+/**
+ * The actions in slot order. An unlabelled slot stands in with its
+ * placeholder, except inside a card link, where an anchor would nest.
+ */
+function shownActions(
+  data: PromoData,
+  card: string,
+  placeholders?: PromoPlaceholders,
+): ShownAction[] {
+  return CTA_SLOTS.flatMap((slot) => {
+    const authored = action(data, slot);
+    if (authored) return [{ ...authored, modifier: '' }];
+    const placeholder = placeholders?.[`cta_${slot}_label`];
+    if (!placeholder || card || labelOf(data, slot)) return [];
+    return [
+      {
+        label: placeholder,
+        href: '',
+        variant: variantOf(data, slot),
+        modifier: PLACEHOLDER_CLASS,
+      },
+    ];
+  });
+}
 
 /**
  * `href` on the public page, nothing in the canvas.
@@ -76,15 +120,15 @@ function linkProps(href: string, isEditMode?: boolean) {
   return isEditMode ? {} : { href };
 }
 
-export function PromoView({ data = {}, isEditMode }: PromoViewProps) {
-  const kicker = text(data.head_title);
-  const title = text(data.title);
-  const description = text(data.description);
+export function PromoView({ data = {}, isEditMode, placeholders }: PromoViewProps) {
+  const kicker = slotOf(text(data.head_title), placeholders?.head_title);
+  const title = slotOf(text(data.title), placeholders?.title);
+  const description = slotOf(text(data.description), placeholders?.description);
   const image = imageSrc(data);
-  const cta = actions(data);
   const card = cardLink(data);
+  const cta = shownActions(data, card, placeholders);
 
-  const copy = kicker || title || description || cta.length > 0;
+  const copy = kicker.words || title.words || description.words || cta.length > 0;
 
   const position = copyPosition(data);
   const promo = (
@@ -100,18 +144,24 @@ export function PromoView({ data = {}, isEditMode }: PromoViewProps) {
       ) : null}
       {copy ? (
         <div className="promo-copy">
-          {kicker ? <p className="promo-kicker">{kicker}</p> : null}
-          {title ? <h2 className="promo-title">{title}</h2> : null}
-          {description ? <p className="promo-description">{description}</p> : null}
+          {kicker.words ? (
+            <p className={`promo-kicker${kicker.modifier}`}>{kicker.words}</p>
+          ) : null}
+          {title.words ? (
+            <h2 className={`promo-title${title.modifier}`}>{title.words}</h2>
+          ) : null}
+          {description.words ? (
+            <p className={`promo-description${description.modifier}`}>{description.words}</p>
+          ) : null}
           {cta.length ? (
             <div className="promo-actions">
-              {cta.map((action) => (
+              {cta.map((shown, slot) => (
                 <a
-                  key={action.label}
-                  className={`promo-cta promo-cta-${action.variant}`}
-                  {...linkProps(action.href, isEditMode)}
+                  key={slot}
+                  className={`promo-cta promo-cta-${shown.variant}${shown.modifier}`}
+                  {...linkProps(shown.href, isEditMode)}
                 >
-                  {action.label}
+                  {shown.label}
                 </a>
               ))}
             </div>

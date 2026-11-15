@@ -14,6 +14,14 @@
       "middle": "Middle",
       "bottom": "Bottom",
       "ignored": "The text style is ignored: the image is not beside the copy."
+    },
+    "placeholder": {
+      "head_title": "Kicker",
+      "title": "Title",
+      "description": "Description",
+      "cta_primary_label": "Primary action",
+      "cta_secondary_label": "Secondary action",
+      "link": "/page, https://… or mailto:…"
     }
   }
 }

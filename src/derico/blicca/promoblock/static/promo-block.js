@@ -3,11 +3,11 @@ import config from "@plone/registry";
 import { getI18n } from "react-i18next";
 import { getStyleFieldDefinitionsFromRegistry } from "@plone/helpers";
 import { useId, useRef, useState, useCallback, createElement } from "react";
-const promoblock$1 = { "placement": { "title": "Bildposition", "center": "Bild oben", "left": "Bild links", "right": "Bild rechts", "below": "Bild unten" }, "copy_position": { "title": "Textstil", "sticky": "Fixiert", "top": "Oben", "middle": "Mitte", "bottom": "Unten", "ignored": "Der Textstil wird ignoriert: Das Bild steht nicht neben dem Text." } };
+const promoblock$1 = { "placement": { "title": "Bildposition", "center": "Bild oben", "left": "Bild links", "right": "Bild rechts", "below": "Bild unten" }, "copy_position": { "title": "Textstil", "sticky": "Fixiert", "top": "Oben", "middle": "Mitte", "bottom": "Unten", "ignored": "Der Textstil wird ignoriert: Das Bild steht nicht neben dem Text." }, "placeholder": { "head_title": "Dachzeile", "title": "Titel", "description": "Beschreibung", "cta_primary_label": "Primäre Aktion", "cta_secondary_label": "Sekundäre Aktion", "link": "/seite, https://… oder mailto:…" } };
 const de = {
   promoblock: promoblock$1
 };
-const promoblock = { "placement": { "title": "Image placement", "center": "Image on top", "left": "Image left", "right": "Image right", "below": "Image below" }, "copy_position": { "title": "Text style", "sticky": "Sticky", "top": "Top", "middle": "Middle", "bottom": "Bottom", "ignored": "The text style is ignored: the image is not beside the copy." } };
+const promoblock = { "placement": { "title": "Image placement", "center": "Image on top", "left": "Image left", "right": "Image right", "below": "Image below" }, "copy_position": { "title": "Text style", "sticky": "Sticky", "top": "Top", "middle": "Middle", "bottom": "Bottom", "ignored": "The text style is ignored: the image is not beside the copy." }, "placeholder": { "head_title": "Kicker", "title": "Title", "description": "Description", "cta_primary_label": "Primary action", "cta_secondary_label": "Secondary action", "link": "/page, https://… or mailto:…" } };
 const en = {
   promoblock
 };
@@ -50,13 +50,11 @@ function action(data, slot) {
   const label = labelOf(data, slot);
   const href = screenLink(data[`cta_${slot}_link`]);
   if (!label || !href) return null;
-  const stored = text(data[`cta_${slot}_variant`]);
-  return { label, href, variant: stored === "link" ? "link" : DEFAULT_VARIANT };
+  return { label, href, variant: variantOf(data, slot) };
 }
-function actions(data) {
-  return CTA_SLOTS$1.map((slot) => action(data, slot)).filter(
-    (entry) => entry !== null
-  );
+function variantOf(data, slot) {
+  const stored = text(data[`cta_${slot}_variant`]);
+  return stored === "link" ? "link" : DEFAULT_VARIANT;
 }
 function hasAnyLabel(data) {
   return CTA_SLOTS$1.some((slot) => labelOf(data, slot) !== "");
@@ -153,17 +151,51 @@ function warnings(data) {
   }
   return notes;
 }
+const CANVAS_PLACEHOLDER_FIELDS = [
+  "head_title",
+  "title",
+  "description",
+  "cta_primary_label",
+  "cta_secondary_label"
+];
+const placeholderOf = (field) => translate(`promoblock.placeholder.${field}`);
+function canvasPlaceholders() {
+  return Object.fromEntries(
+    CANVAS_PLACEHOLDER_FIELDS.map((field) => [field, placeholderOf(field)])
+  );
+}
+const PLACEHOLDER_CLASS = " promo-placeholder";
+function slotOf(authored, placeholder) {
+  if (authored || !placeholder) return { words: authored, modifier: "" };
+  return { words: placeholder, modifier: PLACEHOLDER_CLASS };
+}
+function shownActions(data, card, placeholders) {
+  return CTA_SLOTS$1.flatMap((slot) => {
+    const authored = action(data, slot);
+    if (authored) return [{ ...authored, modifier: "" }];
+    const placeholder = placeholders?.[`cta_${slot}_label`];
+    if (!placeholder || card || labelOf(data, slot)) return [];
+    return [
+      {
+        label: placeholder,
+        href: "",
+        variant: variantOf(data, slot),
+        modifier: PLACEHOLDER_CLASS
+      }
+    ];
+  });
+}
 function linkProps(href, isEditMode) {
   return isEditMode ? {} : { href };
 }
-function PromoView({ data = {}, isEditMode }) {
-  const kicker = text(data.head_title);
-  const title = text(data.title);
-  const description = text(data.description);
+function PromoView({ data = {}, isEditMode, placeholders }) {
+  const kicker = slotOf(text(data.head_title), placeholders?.head_title);
+  const title = slotOf(text(data.title), placeholders?.title);
+  const description = slotOf(text(data.description), placeholders?.description);
   const image = imageSrc(data);
-  const cta = actions(data);
   const card = cardLink(data);
-  const copy = kicker || title || description || cta.length > 0;
+  const cta = shownActions(data, card, placeholders);
+  const copy = kicker.words || title.words || description.words || cta.length > 0;
   const position = copyPosition(data);
   const promo = /* @__PURE__ */ jsxs(
     "div",
@@ -172,17 +204,17 @@ function PromoView({ data = {}, isEditMode }) {
       children: [
         image ? /* @__PURE__ */ jsx("picture", { className: "promo-image", children: /* @__PURE__ */ jsx("img", { src: image, alt: "", decoding: "async", loading: "lazy" }) }) : null,
         copy ? /* @__PURE__ */ jsxs("div", { className: "promo-copy", children: [
-          kicker ? /* @__PURE__ */ jsx("p", { className: "promo-kicker", children: kicker }) : null,
-          title ? /* @__PURE__ */ jsx("h2", { className: "promo-title", children: title }) : null,
-          description ? /* @__PURE__ */ jsx("p", { className: "promo-description", children: description }) : null,
-          cta.length ? /* @__PURE__ */ jsx("div", { className: "promo-actions", children: cta.map((action2) => /* @__PURE__ */ jsx(
+          kicker.words ? /* @__PURE__ */ jsx("p", { className: `promo-kicker${kicker.modifier}`, children: kicker.words }) : null,
+          title.words ? /* @__PURE__ */ jsx("h2", { className: `promo-title${title.modifier}`, children: title.words }) : null,
+          description.words ? /* @__PURE__ */ jsx("p", { className: `promo-description${description.modifier}`, children: description.words }) : null,
+          cta.length ? /* @__PURE__ */ jsx("div", { className: "promo-actions", children: cta.map((shown, slot) => /* @__PURE__ */ jsx(
             "a",
             {
-              className: `promo-cta promo-cta-${action2.variant}`,
-              ...linkProps(action2.href, isEditMode),
-              children: action2.label
+              className: `promo-cta promo-cta-${shown.variant}${shown.modifier}`,
+              ...linkProps(shown.href, isEditMode),
+              children: shown.label
             },
-            action2.label
+            slot
           )) }) : null
         ] }) : null
       ]
@@ -194,7 +226,7 @@ function PromoEdit(props) {
   const data = props.data ?? {};
   const notes = warnings(data);
   return /* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsx(PromoView, { ...props, isEditMode: true }),
+    /* @__PURE__ */ jsx(PromoView, { ...props, isEditMode: true, placeholders: canvasPlaceholders() }),
     notes.map((note) => /* @__PURE__ */ jsx("p", { className: "promo-notice", contentEditable: false, children: note }, note))
   ] });
 }
@@ -350,9 +382,13 @@ function copyPositionField() {
 function ctaProperties(slot) {
   const label = slot === "primary" ? "Primary" : "Secondary";
   return {
-    [`cta_${slot}_label`]: { title: `${label} action label` },
+    [`cta_${slot}_label`]: {
+      title: `${label} action label`,
+      placeholder: placeholderOf(`cta_${slot}_label`)
+    },
     [`cta_${slot}_link`]: {
       title: `${label} action link`,
+      placeholder: placeholderOf("link"),
       // Free text, not `object_browser`: neither host implements
       // `allowExternals`, so a picker cannot express the mailto: the first
       // reference case needs. `promo_link` wraps the host's OWN registered
@@ -426,11 +462,17 @@ function PromoSchema({
     properties: {
       // Aurora's spellings on disk, the author's words in the sidebar — so a
       // teaser<->promo migration stays a rename-free copy.
-      head_title: { title: "Kicker" },
-      title: { title: "Title" },
+      // An empty field shows its placeholder; the canvas shows the same word
+      // in the slot (`placeholders.ts`).
+      head_title: { title: "Kicker", placeholder: placeholderOf("head_title") },
+      title: { title: "Title", placeholder: placeholderOf("title") },
       // The host's multi-line field. Blicca registers `textarea`; Aurora
       // proper does not, and there the description is a single line.
-      description: { title: "Description", widget: "textarea" },
+      description: {
+        title: "Description",
+        widget: "textarea",
+        placeholder: placeholderOf("description")
+      },
       // Named `image` DELIBERATELY: it is the name on disk, the one the server
       // half reads, and the one a teaser<->promo copy keeps. Do not "fix" it by
       // renaming it or by matching Aurora's image block, which spells it
@@ -461,7 +503,8 @@ function PromoSchema({
       card_link: {
         title: "Card link",
         description: "Makes the whole promo clickable. Ignored while either action has a label.",
-        widget: "promo_link"
+        widget: "promo_link",
+        placeholder: placeholderOf("link")
       },
       blockWidth: {
         title: "Block width",
@@ -683,7 +726,10 @@ const PromoBlockInfo = {
   view: PromoView,
   blockSchema: PromoSchema,
   icon: PromoIcon,
-  category: "promo"
+  category: "promo",
+  // Every field is edited in the sidebar, so an insert starts there
+  // (block add-on contract §1.15). Aurora proper ignores the key.
+  focusFieldOnInsert: "head_title"
 };
 function install(config2) {
   registerPromoWidgets(config2);
