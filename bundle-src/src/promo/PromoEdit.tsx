@@ -18,29 +18,35 @@
  * typed is announced here and nowhere else. That is what makes those silent
  * resolutions acceptable on the public page. An empty slot is NOT announced.
  *
- * AN EMPTY SLOT SHOWS ITS PLACEHOLDER (`placeholders.ts`): the kicker, title,
- * description and both action labels stand in greyed, so a fresh promo has a
- * shape to fill in. The words are the canvas's alone — never stored, never
- * on the public page — and the image gets none.
+ * THE SELECTED BLOCK SHOWS ITS PLACEHOLDERS (`placeholders.ts`): the empty
+ * kicker, title, description and action labels stand in greyed, so the author
+ * sees what is left to fill in. A field may stay empty for good, so a block
+ * that is not selected draws what the public page will and nothing more.
+ * Only a blank promo keeps them: it would draw nothing to click on. The
+ * words are the canvas's alone — never stored, never on the public page —
+ * and the image gets none.
  *
  * The notices live OUTSIDE the block root and are `contentEditable={false}`,
  * so they can neither be typed into nor reached by the block's own scoped
  * stylesheet selectors, which all descend from `.promo`.
  */
-import { warnings, type PromoData } from './data';
+import { isBlank, warnings, type PromoData } from './data';
 import { canvasPlaceholders } from './placeholders';
 import PromoView from './PromoView';
 
 export type PromoEditProps = {
   data?: PromoData;
+  /** The editor's: the caret is in this block. */
+  selected?: boolean;
 };
 
 export function PromoEdit(props: PromoEditProps) {
   const data = props.data ?? {};
   const notes = warnings(data);
+  const placeholders = props.selected || isBlank(data) ? canvasPlaceholders() : undefined;
   return (
     <>
-      <PromoView {...props} isEditMode placeholders={canvasPlaceholders()} />
+      <PromoView data={data} isEditMode placeholders={placeholders} />
       {notes.map((note) => (
         <p key={note} className="promo-notice" contentEditable={false}>
           {note}

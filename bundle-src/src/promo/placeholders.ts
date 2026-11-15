@@ -1,10 +1,11 @@
 /**
  * The words an empty field shows: greyed in its sidebar input and, for the
- * copy and the action labels, in the canvas. Never stored.
+ * copy and the action labels, in the canvas of the selected block. Never
+ * stored.
  */
 import { translate } from '../i18n';
 
-/** The fields whose empty slot the canvas fills with its placeholder. */
+/** The fields whose empty slot the canvas can fill with its placeholder. */
 export const CANVAS_PLACEHOLDER_FIELDS = [
   'head_title',
   'title',

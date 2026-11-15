@@ -311,6 +311,12 @@ export function hasImage(data: PromoData): boolean {
   return imageSrc(data) !== '';
 }
 
+/** Nothing of it is drawn: no image, no copy, no action. */
+export function isBlank(data: PromoData): boolean {
+  const copy = [data.head_title, data.title, data.description].some((words) => text(words));
+  return !hasImage(data) && !copy && actions(data).length === 0;
+}
+
 /**
  * The class modifier's value — the **effective** placement, never the stored
  * one (ticket 17 rule 1). Emitted always, so an image-less promo carries

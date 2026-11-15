@@ -1,6 +1,7 @@
 /**
  * The placeholders: an empty field shows its word greyed, in its sidebar
- * input and in the canvas. Nothing is stored and the public page shows none.
+ * input and, while the block is selected, in the canvas. Nothing is stored
+ * and the public page shows none.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
@@ -12,21 +13,25 @@ import PromoSchema from '../src/promo/schema';
 import type { PromoData } from '../src/promo/data';
 import { editorIn } from './i18n';
 
-const canvas = (data: PromoData) => render(<PromoEdit data={data} />).container;
+const canvas = (data: PromoData, selected = true) =>
+  render(<PromoEdit data={data} selected={selected} />).container;
 
 /** `[classes, words]` of every placeholder the canvas shows, in order. */
-const shown = (data: PromoData) =>
-  [...canvas(data).querySelectorAll('.promo-placeholder')].map((element) => [
+const shown = (data: PromoData, selected = true) =>
+  [...canvas(data, selected).querySelectorAll('.promo-placeholder')].map((element) => [
     element.className,
     element.textContent,
   ]);
+
+const view = (data: PromoData) =>
+  render(<PromoView data={data} isEditMode />).container.innerHTML;
 
 afterEach(() => {
   cleanup();
   editorIn('en');
 });
 
-describe('the canvas', () => {
+describe('the canvas of the selected block', () => {
   it('fills an empty promo with a word for the copy and both actions', () => {
     expect(shown({})).toEqual([
       ['promo-kicker promo-placeholder', 'Kicker'],
@@ -111,6 +116,40 @@ describe('the canvas', () => {
     expect(() =>
       render(<PromoEdit {...({ data: {}, block: 'b1', onChangeBlock } as any)} />),
     ).not.toThrow();
+  });
+});
+
+describe('the canvas of a block that is not selected', () => {
+  it.each<[string, PromoData]>([
+    ['a kicker alone', { head_title: 'Sommer 2026' }],
+    ['a title and one action', { title: 'Neu', cta_primary_label: 'Los', cta_primary_link: '/los' }],
+    ['an image alone', { image: '/pic.jpg' }],
+    ['a card link around a title', { title: 'Neu', card_link: '/ziel' }],
+  ])('shows %s as the public page will, without placeholders', (_name, data) => {
+    const container = canvas(data, false);
+    expect(container.querySelector('.promo-placeholder')).toBeNull();
+    expect(container.innerHTML).toBe(view(data));
+  });
+
+  it('brings the placeholders back when the block is selected again', () => {
+    const data = { head_title: 'Sommer 2026' };
+    const { container, rerender } = render(<PromoEdit data={data} selected={false} />);
+    expect(container.querySelector('.promo-placeholder')).toBeNull();
+    rerender(<PromoEdit data={data} selected />);
+    expect(container.querySelectorAll('.promo-placeholder')).toHaveLength(4);
+  });
+
+  it.each<[string, PromoData]>([
+    ['an empty promo', {}],
+    ['a promo of blanks', { title: '   ', description: '' }],
+    ['a promo with only a label that has no link', { cta_primary_label: 'Los' }],
+    ['a promo with only a card link', { card_link: '/ziel' }],
+  ])('keeps the placeholders of %s, which would show nothing', (_name, data) => {
+    expect(shown(data, false).slice(0, 3)).toEqual([
+      ['promo-kicker promo-placeholder', 'Kicker'],
+      ['promo-title promo-placeholder', 'Title'],
+      ['promo-description promo-placeholder', 'Description'],
+    ]);
   });
 });
 

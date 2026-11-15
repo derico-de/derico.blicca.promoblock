@@ -71,7 +71,7 @@ describe('delegation', () => {
 });
 
 describe('an empty promo', () => {
-  it('gets its placeholders and no nag about blank slots', () => {
+  it('gets its placeholders, selected or not, and no nag about blank slots', () => {
     // The placeholders themselves are held by `placeholders.test.tsx`.
     const { container } = render(<PromoEdit data={{}} />);
     const copy = [...container.querySelectorAll('.promo-copy *')];

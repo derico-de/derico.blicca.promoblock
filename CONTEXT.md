@@ -118,8 +118,10 @@ identity of the source value).
 
 **Placeholder**:
 The word an empty field shows greyed: in its sidebar input and, for the
-kicker, title, description and the two action labels, in the canvas slot. An
-editor aid only: never stored, never on the public page. The image has none.
+kicker, title, description and the two action labels, in the canvas slot
+while the block is selected. A block that is not selected shows none, unless
+it is blank and would draw nothing. An editor aid only: never stored, never
+on the public page. The image has none.
 _Avoid_: default value, seed (both are stored data; the Promo stores nothing
 the author did not type), ghost.
 

@@ -61,7 +61,7 @@ export type PromoViewProps = {
    * see `linkProps` below.
    */
   isEditMode?: boolean;
-  /** Set by `edit`: the word an empty slot shows greyed in the canvas. */
+  /** Set by `edit` for the selected block: the word an empty slot shows greyed. */
   placeholders?: PromoPlaceholders;
 };
 
