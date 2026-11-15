@@ -56,6 +56,11 @@ function variantOf(data, slot) {
   const stored = text(data[`cta_${slot}_variant`]);
   return stored === "link" ? "link" : DEFAULT_VARIANT;
 }
+function actions(data) {
+  return CTA_SLOTS$1.map((slot) => action(data, slot)).filter(
+    (entry) => entry !== null
+  );
+}
 function hasAnyLabel(data) {
   return CTA_SLOTS$1.some((slot) => labelOf(data, slot) !== "");
 }
@@ -92,6 +97,10 @@ function imageSrc(data) {
 }
 function hasImage(data) {
   return imageSrc(data) !== "";
+}
+function isBlank(data) {
+  const copy = [data.head_title, data.title, data.description].some((words) => text(words));
+  return !hasImage(data) && !copy && actions(data).length === 0;
 }
 function effectiveAlign(data) {
   if (!hasImage(data)) return DEFAULT_ALIGN;
@@ -225,8 +234,9 @@ function PromoView({ data = {}, isEditMode, placeholders }) {
 function PromoEdit(props) {
   const data = props.data ?? {};
   const notes = warnings(data);
+  const placeholders = props.selected || isBlank(data) ? canvasPlaceholders() : void 0;
   return /* @__PURE__ */ jsxs(Fragment, { children: [
-    /* @__PURE__ */ jsx(PromoView, { ...props, isEditMode: true, placeholders: canvasPlaceholders() }),
+    /* @__PURE__ */ jsx(PromoView, { data, isEditMode: true, placeholders }),
     notes.map((note) => /* @__PURE__ */ jsx("p", { className: "promo-notice", contentEditable: false, children: note }, note))
   ] });
 }

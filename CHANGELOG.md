@@ -4,9 +4,11 @@
 
 
 - An empty kicker, title, description or action label shows a greyed
-  placeholder in its sidebar field and in the editor canvas; the link fields
-  show a hint. Placeholders are never stored and never reach the public
-  page. German ships with the package.
+  placeholder in its sidebar field and, while the block is selected, in the
+  editor canvas; the link fields show a hint. A block that is not selected
+  looks like the public page, unless it has nothing to show. Placeholders
+  are never stored and never reach the public page. German ships with the
+  package.
 - Inserting a promo puts the focus on the Kicker field of the sidebar.
 
 

@@ -307,8 +307,8 @@
 
 /* ── the canvas placeholders ────────────────────────────────────────────
  *
- * Editor only: an empty slot shows its placeholder word in the canvas
- * (`PromoEdit`), in the slot's own type and colours. Greyed by opacity, so
+ * Editor only: an empty slot of the selected block shows its placeholder
+ * word (`PromoEdit`), in the slot's own type and colours. Greyed by opacity, so
  * it reads as not yet written on any ground and on a button's fill alike.
  */
 
