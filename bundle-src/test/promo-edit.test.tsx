@@ -10,7 +10,7 @@
  *  2. **It is honest.** Every Q8 row that silently discards something the
  *     author typed is announced HERE — which is the reason those rows are
  *     allowed to be silent on the public page. An empty slot is NOT a
- *     mistake and gets no nag: the sidebar already shows what is blank.
+ *     mistake and gets no nag, only its greyed placeholder.
  */
 import { describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
@@ -71,10 +71,15 @@ describe('delegation', () => {
 });
 
 describe('an empty promo', () => {
-  it('gets no chrome at all — the canvas never nags about blank slots', () => {
+  it('gets its placeholders and no nag about blank slots', () => {
+    // The placeholders themselves are held by `placeholders.test.tsx`.
     const { container } = render(<PromoEdit data={{}} />);
-    expect(container.querySelector('.promo')!.innerHTML).toBe('');
-    expect(container.querySelectorAll('p').length).toBe(0);
+    const copy = [...container.querySelectorAll('.promo-copy *')];
+    expect(copy.filter((element) => !element.matches('.promo-actions'))).toSatisfy(
+      (elements: Element[]) =>
+        elements.length > 0 && elements.every((element) => element.matches('.promo-placeholder')),
+    );
+    expect(container.querySelector('.promo-notice')).toBeNull();
   });
 });
 

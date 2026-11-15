@@ -40,9 +40,11 @@ frontend can use directly, see
   placement, with `srcset` and `sizes`, computed on every load. An AVIF
   alternative is included when the host's `plone.namedfile` supports it.
   A rescaled or deleted picture never leaves a broken `<img>` behind.
-- **Honest editor preview.** The canvas shows which fields are still empty
-  and explains anything the author typed that will not render, such as an
-  action with a label but no link.
+- **Placeholders.** An empty kicker, title, description or action label
+  shows a greyed word in its sidebar field and in the editor canvas, so a
+  new promo has a shape to fill in. The words are never stored or published.
+- **Honest editor preview.** The canvas explains anything the author typed
+  that will not render, such as an action with a label but no link.
 - **One markup, one stylesheet** for the public page, the editor canvas and
   an Aurora frontend.
 - **Themeable** through twenty `--promo-*` CSS custom properties.
@@ -75,7 +77,9 @@ removes the block registration again.
 ## Using the block
 
 Insert the **Promo** block in the Aurora editor and fill in the sidebar. The
-canvas is a live preview; all editing happens in the sidebar.
+canvas is a live preview; all editing happens in the sidebar. A new promo
+shows greyed placeholders for its empty text fields, and the Kicker field
+has the focus, so typing starts there.
 
 **Default fieldset**
 

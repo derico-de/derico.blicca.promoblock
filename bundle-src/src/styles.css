@@ -305,6 +305,17 @@
   font-size: var(--promo-description-size, 1rem);
 }
 
+/* ── the canvas placeholders ────────────────────────────────────────────
+ *
+ * Editor only: an empty slot shows its placeholder word in the canvas
+ * (`PromoEdit`), in the slot's own type and colours. Greyed by opacity, so
+ * it reads as not yet written on any ground and on a button's fill alike.
+ */
+
+.promo .promo-placeholder {
+  opacity: 0.45;
+}
+
 /* ── the actions ────────────────────────────────────────────────────────
  *
  * No slot class exists: `primary` and `secondary` name appearance, not order

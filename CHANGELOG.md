@@ -3,7 +3,11 @@
 ## 1.0.0a10 (unreleased)
 
 
-- Nothing changed yet.
+- An empty kicker, title, description or action label shows a greyed
+  placeholder in its sidebar field and in the editor canvas; the link fields
+  show a hint. Placeholders are never stored and never reach the public
+  page. German ships with the package.
+- Inserting a promo puts the focus on the Kicker field of the sidebar.
 
 
 ## 1.0.0a9 (2026-11-14)

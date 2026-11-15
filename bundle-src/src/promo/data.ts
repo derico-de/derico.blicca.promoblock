@@ -147,8 +147,12 @@ export function action(data: PromoData, slot: CtaSlot): Action | null {
   const label = labelOf(data, slot);
   const href = screenLink(data[`cta_${slot}_link` as keyof PromoData]);
   if (!label || !href) return null;
+  return { label, href, variant: variantOf(data, slot) };
+}
+
+export function variantOf(data: PromoData, slot: CtaSlot): string {
   const stored = text(data[`cta_${slot}_variant` as keyof PromoData]);
-  return { label, href, variant: stored === 'link' ? 'link' : DEFAULT_VARIANT };
+  return stored === 'link' ? 'link' : DEFAULT_VARIANT;
 }
 
 export function actions(data: PromoData): Action[] {

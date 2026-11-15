@@ -16,15 +16,19 @@
  * What the canvas adds instead is HONESTY, and it is the only reason this
  * component exists at all: every Q8 row that discards something the author
  * typed is announced here and nowhere else. That is what makes those silent
- * resolutions acceptable on the public page. An empty slot is NOT announced —
- * the sidebar already shows which fields are blank, and a nag repeating it on
- * the canvas is noise.
+ * resolutions acceptable on the public page. An empty slot is NOT announced.
+ *
+ * AN EMPTY SLOT SHOWS ITS PLACEHOLDER (`placeholders.ts`): the kicker, title,
+ * description and both action labels stand in greyed, so a fresh promo has a
+ * shape to fill in. The words are the canvas's alone — never stored, never
+ * on the public page — and the image gets none.
  *
  * The notices live OUTSIDE the block root and are `contentEditable={false}`,
  * so they can neither be typed into nor reached by the block's own scoped
  * stylesheet selectors, which all descend from `.promo`.
  */
 import { warnings, type PromoData } from './data';
+import { canvasPlaceholders } from './placeholders';
 import PromoView from './PromoView';
 
 export type PromoEditProps = {
@@ -36,7 +40,7 @@ export function PromoEdit(props: PromoEditProps) {
   const notes = warnings(data);
   return (
     <>
-      <PromoView {...props} isEditMode />
+      <PromoView {...props} isEditMode placeholders={canvasPlaceholders()} />
       {notes.map((note) => (
         <p key={note} className="promo-notice" contentEditable={false}>
           {note}

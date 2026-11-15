@@ -14,6 +14,14 @@
       "middle": "Mitte",
       "bottom": "Unten",
       "ignored": "Der Textstil wird ignoriert: Das Bild steht nicht neben dem Text."
+    },
+    "placeholder": {
+      "head_title": "Dachzeile",
+      "title": "Titel",
+      "description": "Beschreibung",
+      "cta_primary_label": "Primäre Aktion",
+      "cta_secondary_label": "Sekundäre Aktion",
+      "link": "/seite, https://… oder mailto:…"
     }
   }
 }

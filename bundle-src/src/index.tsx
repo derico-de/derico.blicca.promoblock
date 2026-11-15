@@ -41,6 +41,9 @@ export const PromoBlockInfo = {
   blockSchema: PromoSchema,
   icon: PromoIcon,
   category: 'promo',
+  // Every field is edited in the sidebar, so an insert starts there
+  // (block add-on contract §1.15). Aurora proper ignores the key.
+  focusFieldOnInsert: 'head_title',
 };
 
 // The loader convention (block add-on contract §1): default-export an

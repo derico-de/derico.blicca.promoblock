@@ -116,6 +116,13 @@ computed it from — and that anonymity, not staleness, was the defect (ADR 0003
 _Avoid_: cache key, etag, version (nothing is compared for age — only for
 identity of the source value).
 
+**Placeholder**:
+The word an empty field shows greyed: in its sidebar input and, for the
+kicker, title, description and the two action labels, in the canvas slot. An
+editor aid only: never stored, never on the public page. The image has none.
+_Avoid_: default value, seed (both are stored data; the Promo stores nothing
+the author did not type), ghost.
+
 **Reference case**:
 A worked instance used to check the block against a real design rather than
 against itself. The first is derico.de's closing call to action —
