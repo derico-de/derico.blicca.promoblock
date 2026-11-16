@@ -101,10 +101,13 @@ export function PromoImageWidget(props: PromoImageWidgetProps) {
                 // The canvas already requested this exact URL, so the
                 // thumbnail costs no second round trip. A dangling reference
                 // renders as a broken image, which is the honest answer.
+                // Sized inline: the Blicca editor's sheet has no `max-h-20`,
+                // and an uncapped preview pushes Clear out of the sidebar.
                 <img
                   src={preview}
                   alt=""
-                  className="max-h-20 w-auto rounded-md border border-input object-cover"
+                  style={{ maxHeight: '5rem', maxWidth: '50%', width: 'auto' }}
+                  className="rounded-md border border-input object-cover"
                 />
               ) : (
                 <span className="text-xs text-quanta-pigeon" title={stored}>

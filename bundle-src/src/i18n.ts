@@ -16,7 +16,12 @@ function english(key: string): string {
   return typeof found === 'string' ? found : key;
 }
 
-export function translate(key: string): string {
-  const fallback = english(key);
-  return getI18n()?.t(key, { defaultValue: fallback }) ?? fallback;
+const filledIn = (words: string, values: Record<string, string>): string =>
+  words.replace(/\{\{(\w+)\}\}/g, (slot, name) => values[name] ?? slot);
+
+/** `values` fill the `{{name}}` slots as typed: React escapes what it renders. */
+export function translate(key: string, values: Record<string, string> = {}): string {
+  const fallback = filledIn(english(key), values);
+  const options = { ...values, defaultValue: fallback, interpolation: { escapeValue: false } };
+  return getI18n()?.t(key, options) ?? fallback;
 }

@@ -13,6 +13,10 @@
 - Translate the sidebar form: fieldsets, field labels, the card link hint,
   the action styles and the Clear and Browse buttons. German ships with the
   package.
+- Translate the notices the canvas shows for an action, link, picture or
+  placement that will not render; German ships with the package.
+- Fix the image field's Clear button: the preview is a small thumbnail again
+  and no longer pushes the button out of the sidebar.
 
 
 ## 1.0.0a9 (2026-11-14)

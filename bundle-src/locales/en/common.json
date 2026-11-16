@@ -57,6 +57,19 @@
       "cta_primary_label": "Primary action",
       "cta_secondary_label": "Secondary action",
       "link": "/page, https://… or mailto:…"
+    },
+    "note": {
+      "image_gone": "The picture this promo points at no longer exists, so it renders without one.",
+      "image_unknown": "“{{value}}” is not a kind of picture this block can show.",
+      "cta_primary_no_link": "The primary action has a label but no link, so it does not render.",
+      "cta_primary_no_label": "The primary action has a link but no label, so it does not render.",
+      "cta_primary_bad_link": "The primary action link “{{value}}” is not a kind of link this block follows, so the action does not render.",
+      "cta_secondary_no_link": "The secondary action has a label but no link, so it does not render.",
+      "cta_secondary_no_label": "The secondary action has a link but no label, so it does not render.",
+      "cta_secondary_bad_link": "The secondary action link “{{value}}” is not a kind of link this block follows, so the action does not render.",
+      "card_link_ignored": "The card link is ignored while either action has a label — the actions take the clicks.",
+      "card_link_bad": "The card link “{{value}}” is not a kind of link this block follows.",
+      "placement_ignored": "The image placement is ignored: there is no image to place."
     }
   }
 }

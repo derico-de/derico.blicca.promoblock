@@ -402,6 +402,18 @@ describe('promo_image', () => {
     });
   });
 
+  it('caps the preview itself, so no missing utility class lets it push Clear out of the sidebar', () => {
+    withImageWidget(Silent, () => {
+      const { container } = renderField(PromoImageWidget, property, {
+        storedValue: '../resolveuid/abc123',
+      });
+      const img = container.querySelector('.promo-image-widget img') as HTMLImageElement;
+      expect(img.style.maxHeight).toBe('5rem');
+      expect(img.style.maxWidth).toBe('50%');
+      expect(img.style.width).toBe('auto');
+    });
+  });
+
   it('shows a value that is no kind of picture as text, and still clears it', () => {
     const onChange = vi.fn();
     withImageWidget(Silent, () => {

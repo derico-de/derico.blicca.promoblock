@@ -57,6 +57,19 @@
       "cta_primary_label": "Primäre Aktion",
       "cta_secondary_label": "Sekundäre Aktion",
       "link": "/seite, https://… oder mailto:…"
+    },
+    "note": {
+      "image_gone": "Das Bild, auf das dieses Promo verweist, existiert nicht mehr. Das Promo wird ohne Bild angezeigt.",
+      "image_unknown": "„{{value}}“ ist kein Bild, das dieser Block anzeigen kann.",
+      "cta_primary_no_link": "Die primäre Aktion hat eine Beschriftung, aber keinen Link, und wird deshalb nicht angezeigt.",
+      "cta_primary_no_label": "Die primäre Aktion hat einen Link, aber keine Beschriftung, und wird deshalb nicht angezeigt.",
+      "cta_primary_bad_link": "Der Link „{{value}}“ der primären Aktion ist kein Link, dem dieser Block folgt. Die Aktion wird deshalb nicht angezeigt.",
+      "cta_secondary_no_link": "Die sekundäre Aktion hat eine Beschriftung, aber keinen Link, und wird deshalb nicht angezeigt.",
+      "cta_secondary_no_label": "Die sekundäre Aktion hat einen Link, aber keine Beschriftung, und wird deshalb nicht angezeigt.",
+      "cta_secondary_bad_link": "Der Link „{{value}}“ der sekundären Aktion ist kein Link, dem dieser Block folgt. Die Aktion wird deshalb nicht angezeigt.",
+      "card_link_ignored": "Der Kartenlink wird ignoriert, solange eine Aktion eine Beschriftung hat: Die Aktionen nehmen die Klicks entgegen.",
+      "card_link_bad": "Der Kartenlink „{{value}}“ ist kein Link, dem dieser Block folgt.",
+      "placement_ignored": "Die Bildposition wird ignoriert: Es gibt kein Bild, das platziert werden könnte."
     }
   }
 }
