@@ -3,11 +3,11 @@ import config from "@plone/registry";
 import { getI18n } from "react-i18next";
 import { getStyleFieldDefinitionsFromRegistry } from "@plone/helpers";
 import { useId, useRef, useState, useCallback, createElement } from "react";
-const promoblock$1 = { "placement": { "title": "Bildposition", "center": "Bild oben", "left": "Bild links", "right": "Bild rechts", "below": "Bild unten" }, "copy_position": { "title": "Textstil", "sticky": "Fixiert", "top": "Oben", "middle": "Mitte", "bottom": "Unten", "ignored": "Der Textstil wird ignoriert: Das Bild steht nicht neben dem Text." }, "placeholder": { "head_title": "Dachzeile", "title": "Titel", "description": "Beschreibung", "cta_primary_label": "Primäre Aktion", "cta_secondary_label": "Sekundäre Aktion", "link": "/seite, https://… oder mailto:…" } };
+const promoblock$1 = { "fieldset": { "default": "Standard", "actions": "Aktionen", "styling": "Gestaltung" }, "field": { "head_title": "Dachzeile", "title": "Titel", "description": "Beschreibung", "image": "Bild", "cta_primary_label": "Beschriftung der primären Aktion", "cta_primary_link": "Link der primären Aktion", "cta_primary_variant": "Stil der primären Aktion", "cta_secondary_label": "Beschriftung der sekundären Aktion", "cta_secondary_link": "Link der sekundären Aktion", "cta_secondary_variant": "Stil der sekundären Aktion", "card_link": "Kartenlink", "card_link_hint": "Macht das ganze Promo anklickbar. Wird ignoriert, solange eine Aktion eine Beschriftung hat.", "block_width": "Blockbreite", "background": "Hintergrund" }, "variant": { "button": "Schaltfläche", "link": "Link" }, "background": { "none": "Keiner" }, "image": { "clear": "Entfernen", "no_widget": "In diesem Editor ist kein Bild-Widget registriert." }, "link": { "browse": "Durchsuchen…" }, "placement": { "title": "Bildposition", "center": "Bild oben", "left": "Bild links", "right": "Bild rechts", "below": "Bild unten" }, "copy_position": { "title": "Textstil", "sticky": "Fixiert", "top": "Oben", "middle": "Mitte", "bottom": "Unten", "ignored": "Der Textstil wird ignoriert: Das Bild steht nicht neben dem Text." }, "placeholder": { "head_title": "Dachzeile", "title": "Titel", "description": "Beschreibung", "cta_primary_label": "Primäre Aktion", "cta_secondary_label": "Sekundäre Aktion", "link": "/seite, https://… oder mailto:…" } };
 const de = {
   promoblock: promoblock$1
 };
-const promoblock = { "placement": { "title": "Image placement", "center": "Image on top", "left": "Image left", "right": "Image right", "below": "Image below" }, "copy_position": { "title": "Text style", "sticky": "Sticky", "top": "Top", "middle": "Middle", "bottom": "Bottom", "ignored": "The text style is ignored: the image is not beside the copy." }, "placeholder": { "head_title": "Kicker", "title": "Title", "description": "Description", "cta_primary_label": "Primary action", "cta_secondary_label": "Secondary action", "link": "/page, https://… or mailto:…" } };
+const promoblock = { "fieldset": { "default": "Default", "actions": "Actions", "styling": "Styling" }, "field": { "head_title": "Kicker", "title": "Title", "description": "Description", "image": "Image", "cta_primary_label": "Primary action label", "cta_primary_link": "Primary action link", "cta_primary_variant": "Primary action style", "cta_secondary_label": "Secondary action label", "cta_secondary_link": "Secondary action link", "cta_secondary_variant": "Secondary action style", "card_link": "Card link", "card_link_hint": "Makes the whole promo clickable. Ignored while either action has a label.", "block_width": "Block width", "background": "Background" }, "variant": { "button": "Button", "link": "Link" }, "background": { "none": "None" }, "image": { "clear": "Clear", "no_widget": "No image widget is registered in this editor." }, "link": { "browse": "Browse…" }, "placement": { "title": "Image placement", "center": "Image on top", "left": "Image left", "right": "Image right", "below": "Image below" }, "copy_position": { "title": "Text style", "sticky": "Sticky", "top": "Top", "middle": "Middle", "bottom": "Bottom", "ignored": "The text style is ignored: the image is not beside the copy." }, "placeholder": { "head_title": "Kicker", "title": "Title", "description": "Description", "cta_primary_label": "Primary action", "cta_secondary_label": "Secondary action", "link": "/page, https://… or mailto:…" } };
 const en = {
   promoblock
 };
@@ -340,10 +340,13 @@ function backgroundField(data) {
     blockType: PROMO_BLOCK_TYPE,
     fieldName: BACKGROUND_FIELD_NAME
   });
-  const choices = definitions.filter((definition) => typeof definition?.name === "string").map((definition) => [definition.name, definition.label || definition.name]);
+  const choices = definitions.filter((definition) => typeof definition?.name === "string").map((definition) => [
+    definition.name,
+    definition.name === "none" ? translate("promoblock.background.none") : definition.label || definition.name
+  ]);
   if (!choices.length) return null;
   return {
-    title: "Background",
+    title: translate("promoblock.field.background"),
     choices,
     ...choices.some(([name]) => name === "none") ? { default: "none" } : {},
     styleField: true
@@ -390,14 +393,13 @@ function copyPositionField() {
   };
 }
 function ctaProperties(slot) {
-  const label = slot === "primary" ? "Primary" : "Secondary";
   return {
     [`cta_${slot}_label`]: {
-      title: `${label} action label`,
+      title: translate(`promoblock.field.cta_${slot}_label`),
       placeholder: placeholderOf(`cta_${slot}_label`)
     },
     [`cta_${slot}_link`]: {
-      title: `${label} action link`,
+      title: translate(`promoblock.field.cta_${slot}_link`),
       placeholder: placeholderOf("link"),
       // Free text, not `object_browser`: neither host implements
       // `allowExternals`, so a picker cannot express the mailto: the first
@@ -407,15 +409,15 @@ function ctaProperties(slot) {
       widget: "promo_link"
     },
     [`cta_${slot}_variant`]: {
-      title: `${label} action style`,
+      title: translate(`promoblock.field.cta_${slot}_variant`),
       // `widget` outranks `choices` in Field.tsx's resolution order, and
       // `choices` is registered in Blicca only — so a promo field relying on
       // it would silently degrade to a text input in Aurora. promo_select
       // reads the `choices` prop spread from this property.
       widget: "promo_select",
       choices: [
-        ["button", "Button"],
-        ["link", "Link"]
+        ["button", translate("promoblock.variant.button")],
+        ["link", translate("promoblock.variant.link")]
       ],
       // NOT a storage guarantee — both renderers default to `button`
       // themselves (ticket 03 Q5, implemented in `promo/data.ts`).
@@ -435,7 +437,7 @@ function PromoSchema({
     fieldsets: [
       {
         id: "default",
-        title: "Default",
+        title: translate("promoblock.fieldset.default"),
         fields: [
           "head_title",
           "title",
@@ -445,7 +447,7 @@ function PromoSchema({
       },
       {
         id: "actions",
-        title: "Actions",
+        title: translate("promoblock.fieldset.actions"),
         fields: [
           "cta_primary_label",
           "cta_primary_link",
@@ -458,7 +460,7 @@ function PromoSchema({
       },
       {
         id: "styling",
-        title: "Styling",
+        title: translate("promoblock.fieldset.styling"),
         // The background depends on the host, not on form data, so it stays
         // ahead of the form-data conditionals that form the tail.
         fields: [
@@ -474,12 +476,18 @@ function PromoSchema({
       // teaser<->promo migration stays a rename-free copy.
       // An empty field shows its placeholder; the canvas shows the same word
       // in the slot (`placeholders.ts`).
-      head_title: { title: "Kicker", placeholder: placeholderOf("head_title") },
-      title: { title: "Title", placeholder: placeholderOf("title") },
+      head_title: {
+        title: translate("promoblock.field.head_title"),
+        placeholder: placeholderOf("head_title")
+      },
+      title: {
+        title: translate("promoblock.field.title"),
+        placeholder: placeholderOf("title")
+      },
       // The host's multi-line field. Blicca registers `textarea`; Aurora
       // proper does not, and there the description is a single line.
       description: {
-        title: "Description",
+        title: translate("promoblock.field.description"),
         widget: "textarea",
         placeholder: placeholderOf("description")
       },
@@ -497,7 +505,11 @@ function PromoSchema({
       // — stuck on too. `promo_image` wraps the host's widget, keeping the
       // upload, and adds the clear action; the `widget` key repeats the choice
       // for a host that ever reorders the two lanes.
-      image: { title: "Image", id: "promo_image", widget: "promo_image" },
+      image: {
+        title: translate("promoblock.field.image"),
+        id: "promo_image",
+        widget: "promo_image"
+      },
       // A plain data field, not a style field (mirroring Aurora's image block),
       // so no plugin emits its modifier class — both renderers emit
       // `has--align--<value>` themselves. `center` means image ABOVE the copy.
@@ -511,13 +523,13 @@ function PromoSchema({
       // A value set earlier survives hidden and returns when the labels clear.
       // Last in its fieldset so appearing and disappearing reindexes nothing.
       card_link: {
-        title: "Card link",
-        description: "Makes the whole promo clickable. Ignored while either action has a label.",
+        title: translate("promoblock.field.card_link"),
+        description: translate("promoblock.field.card_link_hint"),
         widget: "promo_link",
         placeholder: placeholderOf("link")
       },
       blockWidth: {
-        title: "Block width",
+        title: translate("promoblock.field.block_width"),
         widget: "width",
         default: "default",
         styleField: true
@@ -635,7 +647,7 @@ function PromoLinkWidget(props) {
             "aria-controls": pickerId,
             onClick: () => setBrowsing((open) => !open),
             className: "w-fit text-xs font-medium text-quanta-pigeon underline",
-            children: "Browse…"
+            children: translate("promoblock.link.browse")
           }
         ) : null,
         Picker && browsing ? (
@@ -701,7 +713,7 @@ function PromoImageWidget(props) {
               type: "button",
               onClick: handleClear,
               className: "w-fit text-xs font-medium text-quanta-pigeon underline",
-              children: "Clear"
+              children: translate("promoblock.image.clear")
             }
           )
         ] }) : null,
@@ -715,7 +727,7 @@ function PromoImageWidget(props) {
             description: void 0,
             onChange: handlePicked
           }
-        ) : /* @__PURE__ */ jsx("p", { className: "text-xs font-normal text-quanta-pigeon", children: "No image widget is registered in this editor." })
+        ) : /* @__PURE__ */ jsx("p", { className: "text-xs font-normal text-quanta-pigeon", children: translate("promoblock.image.no_widget") })
       ] })
     }
   );

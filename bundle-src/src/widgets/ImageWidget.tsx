@@ -41,6 +41,7 @@
 import { useCallback, useState, type ComponentType } from 'react';
 import config from '@plone/registry';
 
+import { translate } from '../i18n';
 import { imageSrc, storedImage } from '../promo/data';
 import { FieldShell, type FieldShellProps } from './field-shell';
 
@@ -115,7 +116,7 @@ export function PromoImageWidget(props: PromoImageWidgetProps) {
                 onClick={handleClear}
                 className="w-fit text-xs font-medium text-quanta-pigeon underline"
               >
-                Clear
+                {translate('promoblock.image.clear')}
               </button>
             </div>
           ) : null}
@@ -132,7 +133,7 @@ export function PromoImageWidget(props: PromoImageWidgetProps) {
             />
           ) : (
             <p className="text-xs font-normal text-quanta-pigeon">
-              No image widget is registered in this editor.
+              {translate('promoblock.image.no_widget')}
             </p>
           )}
         </>

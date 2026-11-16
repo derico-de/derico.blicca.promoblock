@@ -85,6 +85,9 @@ the block, the canvas shows only what you filled in, and the placeholders
 return when you select the block again. A promo with nothing to show keeps
 them, so it stays visible in the editor.
 
+The sidebar speaks the editor's language. English and German ship with the
+package; the tables below use the English labels.
+
 **Default fieldset**
 
 | Field | What it does |

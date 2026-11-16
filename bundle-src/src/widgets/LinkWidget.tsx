@@ -42,6 +42,7 @@
 import { useCallback, useId, useRef, useState, type ComponentType } from 'react';
 import config from '@plone/registry';
 
+import { translate } from '../i18n';
 import { FieldShell, controlClass, type FieldShellProps } from './field-shell';
 
 /** What both hosts' `object_browser` hands back: `onChange(selected[])`. */
@@ -154,7 +155,7 @@ export function PromoLinkWidget(props: PromoLinkWidgetProps) {
               onClick={() => setBrowsing((open) => !open)}
               className="w-fit text-xs font-medium text-quanta-pigeon underline"
             >
-              Browse…
+              {translate('promoblock.link.browse')}
             </button>
           ) : null}
           {Picker && browsing ? (
