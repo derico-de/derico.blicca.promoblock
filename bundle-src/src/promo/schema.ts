@@ -90,10 +90,15 @@ function backgroundField(data: Record<string, unknown>) {
   }) as Array<{ name?: unknown; label?: unknown }>;
   const choices = definitions
     .filter((definition) => typeof definition?.name === 'string')
-    .map((definition) => [definition.name, definition.label || definition.name]);
+    .map((definition) => [
+      definition.name,
+      definition.name === 'none'
+        ? translate('promoblock.background.none')
+        : definition.label || definition.name,
+    ]);
   if (!choices.length) return null;
   return {
-    title: 'Background',
+    title: translate('promoblock.field.background'),
     choices,
     ...(choices.some(([name]) => name === 'none') ? { default: 'none' } : {}),
     styleField: true,
@@ -151,14 +156,13 @@ function copyPositionField() {
 
 /** One action slot: a label, a link and a variant. Both variants always shown. */
 function ctaProperties(slot: 'primary' | 'secondary') {
-  const label = slot === 'primary' ? 'Primary' : 'Secondary';
   return {
     [`cta_${slot}_label`]: {
-      title: `${label} action label`,
+      title: translate(`promoblock.field.cta_${slot}_label`),
       placeholder: placeholderOf(`cta_${slot}_label`),
     },
     [`cta_${slot}_link`]: {
-      title: `${label} action link`,
+      title: translate(`promoblock.field.cta_${slot}_link`),
       placeholder: placeholderOf('link'),
       // Free text, not `object_browser`: neither host implements
       // `allowExternals`, so a picker cannot express the mailto: the first
@@ -168,15 +172,15 @@ function ctaProperties(slot: 'primary' | 'secondary') {
       widget: 'promo_link',
     },
     [`cta_${slot}_variant`]: {
-      title: `${label} action style`,
+      title: translate(`promoblock.field.cta_${slot}_variant`),
       // `widget` outranks `choices` in Field.tsx's resolution order, and
       // `choices` is registered in Blicca only — so a promo field relying on
       // it would silently degrade to a text input in Aurora. promo_select
       // reads the `choices` prop spread from this property.
       widget: 'promo_select',
       choices: [
-        ['button', 'Button'],
-        ['link', 'Link'],
+        ['button', translate('promoblock.variant.button')],
+        ['link', translate('promoblock.variant.link')],
       ],
       // NOT a storage guarantee — both renderers default to `button`
       // themselves (ticket 03 Q5, implemented in `promo/data.ts`).
@@ -199,7 +203,7 @@ export function PromoSchema({
     fieldsets: [
       {
         id: 'default',
-        title: 'Default',
+        title: translate('promoblock.fieldset.default'),
         fields: [
           'head_title',
           'title',
@@ -209,7 +213,7 @@ export function PromoSchema({
       },
       {
         id: 'actions',
-        title: 'Actions',
+        title: translate('promoblock.fieldset.actions'),
         fields: [
           'cta_primary_label',
           'cta_primary_link',
@@ -222,7 +226,7 @@ export function PromoSchema({
       },
       {
         id: 'styling',
-        title: 'Styling',
+        title: translate('promoblock.fieldset.styling'),
         // The background depends on the host, not on form data, so it stays
         // ahead of the form-data conditionals that form the tail.
         fields: [
@@ -238,12 +242,18 @@ export function PromoSchema({
       // teaser<->promo migration stays a rename-free copy.
       // An empty field shows its placeholder; the canvas shows the same word
       // in the slot (`placeholders.ts`).
-      head_title: { title: 'Kicker', placeholder: placeholderOf('head_title') },
-      title: { title: 'Title', placeholder: placeholderOf('title') },
+      head_title: {
+        title: translate('promoblock.field.head_title'),
+        placeholder: placeholderOf('head_title'),
+      },
+      title: {
+        title: translate('promoblock.field.title'),
+        placeholder: placeholderOf('title'),
+      },
       // The host's multi-line field. Blicca registers `textarea`; Aurora
       // proper does not, and there the description is a single line.
       description: {
-        title: 'Description',
+        title: translate('promoblock.field.description'),
         widget: 'textarea',
         placeholder: placeholderOf('description'),
       },
@@ -262,7 +272,11 @@ export function PromoSchema({
       // — stuck on too. `promo_image` wraps the host's widget, keeping the
       // upload, and adds the clear action; the `widget` key repeats the choice
       // for a host that ever reorders the two lanes.
-      image: { title: 'Image', id: 'promo_image', widget: 'promo_image' },
+      image: {
+        title: translate('promoblock.field.image'),
+        id: 'promo_image',
+        widget: 'promo_image',
+      },
 
       // A plain data field, not a style field (mirroring Aurora's image block),
       // so no plugin emits its modifier class — both renderers emit
@@ -280,15 +294,14 @@ export function PromoSchema({
       // A value set earlier survives hidden and returns when the labels clear.
       // Last in its fieldset so appearing and disappearing reindexes nothing.
       card_link: {
-        title: 'Card link',
-        description:
-          'Makes the whole promo clickable. Ignored while either action has a label.',
+        title: translate('promoblock.field.card_link'),
+        description: translate('promoblock.field.card_link_hint'),
         widget: 'promo_link',
         placeholder: placeholderOf('link'),
       },
 
       blockWidth: {
-        title: 'Block width',
+        title: translate('promoblock.field.block_width'),
         widget: 'width',
         default: 'default',
         styleField: true,

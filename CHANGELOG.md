@@ -10,6 +10,9 @@
   are never stored and never reach the public page. German ships with the
   package.
 - Inserting a promo puts the focus on the Kicker field of the sidebar.
+- Translate the sidebar form: fieldsets, field labels, the card link hint,
+  the action styles and the Clear and Browse buttons. German ships with the
+  package.
 
 
 ## 1.0.0a9 (2026-11-14)

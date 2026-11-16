@@ -1,5 +1,40 @@
 {
   "promoblock": {
+    "fieldset": {
+      "default": "Default",
+      "actions": "Actions",
+      "styling": "Styling"
+    },
+    "field": {
+      "head_title": "Kicker",
+      "title": "Title",
+      "description": "Description",
+      "image": "Image",
+      "cta_primary_label": "Primary action label",
+      "cta_primary_link": "Primary action link",
+      "cta_primary_variant": "Primary action style",
+      "cta_secondary_label": "Secondary action label",
+      "cta_secondary_link": "Secondary action link",
+      "cta_secondary_variant": "Secondary action style",
+      "card_link": "Card link",
+      "card_link_hint": "Makes the whole promo clickable. Ignored while either action has a label.",
+      "block_width": "Block width",
+      "background": "Background"
+    },
+    "variant": {
+      "button": "Button",
+      "link": "Link"
+    },
+    "background": {
+      "none": "None"
+    },
+    "image": {
+      "clear": "Clear",
+      "no_widget": "No image widget is registered in this editor."
+    },
+    "link": {
+      "browse": "Browse…"
+    },
     "placement": {
       "title": "Image placement",
       "center": "Image on top",
