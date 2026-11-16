@@ -12,12 +12,20 @@
  *     allowed to be silent on the public page. An empty slot is NOT a
  *     mistake and gets no nag, only its greyed placeholder.
  */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { render } from '@testing-library/react';
+import { createInstance } from 'i18next';
+import { initReactI18next } from 'react-i18next';
 
 import PromoEdit from '../src/promo/PromoEdit';
 import PromoView from '../src/promo/PromoView';
 import { imageSrc, warnings, type PromoData } from '../src/promo/data';
+import { locales } from '../src/i18n';
+import { editorIn } from './i18n';
+
+afterEach(() => {
+  editorIn('en');
+});
 
 const html = (data: PromoData) => render(<PromoEdit data={data} />).container.innerHTML;
 
@@ -147,6 +155,53 @@ describe('the notices', () => {
     };
     expect(warnings(data).join('\n')).toMatch(/no longer exists/);
     expect(html(data)).toMatch(/class="promo-notice"/);
+  });
+
+  it('quote what the author typed as typed, in an editor that escapes by default', () => {
+    void createInstance()
+      .use(initReactI18next)
+      .init({ lng: 'en', resources: { en: { common: locales.en } }, defaultNS: 'common' });
+    expect(warnings({ card_link: 'javascript:alert("x")' })).toEqual([
+      'The card link \u201cjavascript:alert("x")\u201d is not a kind of link this block follows.',
+    ]);
+  });
+
+  it.each([
+    [
+      { cta_primary_label: 'Los' },
+      'Die primäre Aktion hat eine Beschriftung, aber keinen Link, und wird deshalb nicht angezeigt.',
+    ],
+    [
+      { cta_secondary_link: '/x' },
+      'Die sekundäre Aktion hat einen Link, aber keine Beschriftung, und wird deshalb nicht angezeigt.',
+    ],
+    [
+      { cta_secondary_label: 'Los', cta_secondary_link: 'javascript:alert(1)' },
+      'Der Link „javascript:alert(1)“ der sekundären Aktion ist kein Link, dem dieser Block folgt. Die Aktion wird deshalb nicht angezeigt.',
+    ],
+    [
+      { card_link: '/x', cta_primary_label: 'Los', cta_primary_link: '/y' },
+      'Der Kartenlink wird ignoriert, solange eine Aktion eine Beschriftung hat: Die Aktionen nehmen die Klicks entgegen.',
+    ],
+    [
+      { card_link: 'javascript:alert(1)' },
+      'Der Kartenlink „javascript:alert(1)“ ist kein Link, dem dieser Block folgt.',
+    ],
+    [
+      { align: 'left' },
+      'Die Bildposition wird ignoriert: Es gibt kein Bild, das platziert werden könnte.',
+    ],
+    [
+      { image: 'mailto:md@derico.de' },
+      '„mailto:md@derico.de“ ist kein Bild, das dieser Block anzeigen kann.',
+    ],
+    [
+      { image: '../resolveuid/gone', image_ref: '../resolveuid/gone' },
+      'Das Bild, auf das dieses Promo verweist, existiert nicht mehr. Das Promo wird ohne Bild angezeigt.',
+    ],
+  ] as Array<[PromoData, string]>)('speak the editor’s German: %o', (data, expected) => {
+    editorIn('de');
+    expect(warnings(data)).toEqual([expected]);
   });
 
   it('stay quiet for an untouched promo — a blank slot is not a mistake', () => {

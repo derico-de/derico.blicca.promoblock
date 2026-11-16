@@ -376,13 +376,9 @@ export function warnings(data: PromoData): string[] {
       // the picture it named is deleted, so there is no title left to offer
       // instead. Seen on the running site (ticket 22); the quote below stays,
       // because there the value IS what the author typed.
-      notes.push(
-        'The picture this promo points at no longer exists, so it renders without one.',
-      );
+      notes.push(translate('promoblock.note.image_gone'));
     } else {
-      notes.push(
-        `\u201c${picture}\u201d is not a kind of picture this block can show.`,
-      );
+      notes.push(translate('promoblock.note.image_unknown', { value: picture }));
     }
   }
   for (const slot of CTA_SLOTS) {
@@ -390,26 +386,21 @@ export function warnings(data: PromoData): string[] {
     const stored = text(data[`cta_${slot}_link` as keyof PromoData]);
     if (!label && !stored) continue;
     if (label && !stored) {
-      notes.push(`The ${slot} action has a label but no link, so it does not render.`);
+      notes.push(translate(`promoblock.note.cta_${slot}_no_link`));
     } else if (!label && stored) {
-      notes.push(`The ${slot} action has a link but no label, so it does not render.`);
+      notes.push(translate(`promoblock.note.cta_${slot}_no_label`));
     } else if (!screenLink(stored)) {
-      notes.push(
-        `The ${slot} action link \u201c${stored}\u201d is not a kind of link this block ` +
-          `follows, so the action does not render.`,
-      );
+      notes.push(translate(`promoblock.note.cta_${slot}_bad_link`, { value: stored }));
     }
   }
   const card = text(data.card_link);
   if (card && hasAnyLabel(data)) {
-    notes.push(
-      'The card link is ignored while either action has a label — the actions take the clicks.',
-    );
+    notes.push(translate('promoblock.note.card_link_ignored'));
   } else if (card && !screenLink(card)) {
-    notes.push(`The card link \u201c${card}\u201d is not a kind of link this block follows.`);
+    notes.push(translate('promoblock.note.card_link_bad', { value: card }));
   }
   if (text(data.align) && !hasImage(data)) {
-    notes.push('The image placement is ignored: there is no image to place.');
+    notes.push(translate('promoblock.note.placement_ignored'));
   }
   const position = text(data.copy_position);
   if (position && position !== DEFAULT_COPY_POSITION && copyPosition(data) !== position) {
