@@ -10,6 +10,20 @@ rolemap, ...) gets an upgrade step, in unreleased alphas too. Scaffold it
 with `plonecli add upgrade_step`, which also bumps the profile version, and
 narrow its handler to the import step that changed.
 
+## The block styles its own markup
+
+Classes carry the `promo-` prefix and are styled in `bundle-src/src/styles.css`.
+Editor utilities appear only as class strings copied verbatim from a host
+widget. Any other size or layout goes in the stylesheet, or in an inline
+style on sidebar markup, since Aurora proper renders the sidebar outside the
+stylesheet's scope roots (contract §6.5). `test/borrowed-utilities.test.ts`
+checks the borrowed ones.
+
+## Selection is tried by mouse and keyboard
+
+A change that depends on `selected` is tried by clicking the block and by
+Escape and the arrow keys, which select other blocks while the caret stays.
+
 ## Docstrings are short or absent
 
 A function that needs a paragraph of explanation gets a better name or a
