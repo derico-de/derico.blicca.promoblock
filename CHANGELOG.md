@@ -3,6 +3,11 @@
 ## 1.0.0a10 (unreleased)
 
 
+- The editor half is linted: `pnpm lint` fails on literal JSX text and on a
+  literal `aria-label`, `alt`, `placeholder` or `title`. Tests fail when a
+  sidebar word does not come from the catalog, and when the German and
+  English catalogs do not hold the same words.
+  Pre-commit and CI run lint, typecheck and the tests.
 - An empty kicker, title, description or action label shows a greyed
   placeholder in its sidebar field and, while the block is selected, in the
   editor canvas; the link fields show a hint. A block that is not selected
