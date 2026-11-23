@@ -1,9 +1,7 @@
 /**
- * Lint exists here for one rule: every word the editor shows comes from the
- * catalog in `locales/`. It flags literal JSX text and literal values of the
- * attributes a user reads or hears. Schema titles and other strings passed
- * through `translate()` are not JSX: `test/schema-catalog.test.ts` covers
- * them.
+ * One rule: the words JSX shows, as text or as an attribute a user reads or
+ * hears, come from the catalog in `locales/`. Schema words are not JSX:
+ * `test/sidebar-labels.test.tsx` checks those.
  */
 import i18next from 'eslint-plugin-i18next';
 import tseslint from 'typescript-eslint';
