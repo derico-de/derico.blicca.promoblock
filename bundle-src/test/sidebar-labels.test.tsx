@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import config from '@plone/registry';
 
+import { locales } from '../src/i18n';
 import PromoSchema from '../src/promo/schema';
 import { PromoImageWidget } from '../src/widgets/ImageWidget';
 import { PromoLinkWidget } from '../src/widgets/LinkWidget';
@@ -33,14 +34,17 @@ const fieldTitles = () =>
 const field = (name: string) => (schema().properties as Record<string, any>)[name];
 
 /** A host with a palette, as Blicca is: `none` and one of the site's own. Left empty after. */
-function withBackgrounds<T>(run: () => T): T {
+function withBackgrounds<T>(
+  run: () => T,
+  palette = [
+    { name: 'none', label: 'None', style: {} },
+    { name: 'grey', label: 'Grau', style: {} },
+  ],
+): T {
   upstream.registerUtility({
     type: 'styleFieldDefinition',
     name: 'backgroundColor',
-    method: () => [
-      { name: 'none', label: 'None', style: {} },
-      { name: 'grey', label: 'Grau', style: {} },
-    ],
+    method: () => palette,
   });
   try {
     return run();
@@ -123,6 +127,45 @@ describe('the sidebar form', () => {
         ],
       });
     });
+  });
+});
+
+/**
+ * Every word a fieldset or field shows: titles, hints, placeholders, and the
+ * labels of choices and icon rows (`[value, label]`, `[Icon, label]`).
+ */
+function formWords(form: ReturnType<typeof schema>): string[] {
+  const fields = Object.values(form.properties as Record<string, any>);
+  return [
+    ...form.fieldsets.map((fieldset) => fieldset.title),
+    ...fields.flatMap((field) => [
+      field.title,
+      field.description,
+      field.placeholder,
+      ...(field.choices ?? []).map(([, label]: [string, string]) => label),
+      ...Object.values(field.actionsInfoMap ?? {}).map(([, label]: any) => label),
+    ]),
+  ].filter((word) => word !== undefined);
+}
+
+const germanFor = (key: string): unknown =>
+  key
+    .split('.')
+    .reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], locales.de);
+
+describe('the catalog', () => {
+  // i18next's `cimode` answers every lookup with its key, so a word that
+  // comes back as anything else never went through `translate()`. The
+  // schema's own `title` is the block's name, not a form word.
+  it('holds a German entry for every word the form shows', () => {
+    editorIn('cimode');
+    const words = withBackgrounds(
+      () => formWords(schema()),
+      [{ name: 'none', label: 'None', style: {} }],
+    );
+    expect(words.length).toBeGreaterThan(20);
+    expect(words.filter((word) => !word.startsWith('promoblock.'))).toEqual([]);
+    expect(words.filter((key) => typeof germanFor(key) !== 'string')).toEqual([]);
   });
 });
 
