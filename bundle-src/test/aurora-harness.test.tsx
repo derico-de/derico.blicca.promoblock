@@ -19,15 +19,14 @@
  * ## Why the fixture is the real packages now
  *
  * Ticket 06 transcribed cmsui's registration list by hand and left this
- * ticket the choice. It chose the real installers, because the assertions
- * below are mostly assertions of ABSENCE — no `choices`, no `textarea`, no
- * `backgroundColor` style field — and against a transcription those merely
- * restate what we chose not to transcribe. See `upstream-registry.ts`.
+ * ticket the choice. It chose the real installers, because an assertion
+ * about what upstream registers, made against a transcription, merely
+ * restates what we chose to transcribe. See `upstream-registry.ts`.
  *
  * ## The boundary this suite found
  *
  * Two of the four upstream widgets the promo's schema resolves to —
- * `ImageWidget` (`useFetcher`) and `ObjectBrowserWidget` (`useLoaderData`) —
+ * `ImageWidget` and `ObjectBrowserWidget` (both `useFetcher`) —
  * cannot be MOUNTED outside Aurora's edit data-route. They resolve; they do
  * not render in any harness. ADR 0009 recorded half of this (the
  * ObjectBrowserWidget half) as Blicca's reason for substituting it. The
@@ -41,7 +40,8 @@ import path from 'node:path';
 import type { ComponentType } from 'react';
 
 import config from '@plone/registry';
-import { AlignWidget, TextField } from '@plone/components/quanta';
+import { AlignWidget } from '@plone/cmsui/components/PickerWidgets/PickerWidgets';
+import { TextWidget } from '@plone/cmsui/components/TextWidget/TextWidget';
 import ImageWidget from '@plone/cmsui/components/ImageWidget/ImageWidget';
 import { ObjectBrowserWidget } from '@plone/cmsui/components/ObjectBrowserWidget/ObjectBrowserWidget';
 
@@ -75,22 +75,18 @@ const FIXTURES = JSON.parse(
 /**
  * `renderFieldWidget`'s resolution chain, from
  * `@plone/cmsui/components/Form/Field.tsx`, reproduced for the attributes the
- * promo's schema actually uses. Order is load-bearing and easy to get wrong:
- * field-id first and unconditionally, and `widget` — once it is a string —
- * short-circuits to the DEFAULT rather than falling through to `choices`.
- * That last detail is why `cta_*_variant` carries `widget: 'promo_select'`
- * and not bare `choices`.
+ * promo's schema actually uses. Each lane reads only its own widget category,
+ * and an unknown `widget` name falls through to the next lane.
  */
 function resolveWidget(name: string, property: Record<string, any>) {
   const c = aurora as any;
-  const byFieldId = c.getWidget(property.id ?? name) ?? null;
-  if (byFieldId) return byFieldId;
-  if (typeof property.widget === 'string') {
-    return c.getWidget(property.widget) ?? c.widgets.default;
-  }
-  if (property.choices || property.vocabulary) return c.widgets?.choices ?? null;
-  if (property.type) return c.getWidget(property.type) ?? null;
-  return c.widgets.default;
+  return (
+    c.getWidget(name, 'id') ??
+    (typeof property.widget === 'string' ? c.getWidget(property.widget, 'widget') : null) ??
+    (property.choices || property.vocabulary ? c.widgets?.choices : null) ??
+    (property.type ? c.getWidget(property.type, 'type') : null) ??
+    c.widgets.default
+  );
 }
 
 /** Every property the schema declares, with every conditional field present. */
@@ -106,28 +102,26 @@ function allProperties() {
 }
 
 describe('the fixture is Aurora, not a copy of it', () => {
-  // The precondition everything else rests on. pnpm resolves ONE
-  // `@plone/components` instance for both this module and cmsui's own import;
-  // were it two, every `toBe` below would be comparing distinct copies and
-  // quietly proving nothing.
+  // The precondition everything else rests on. Both this module and cmsui's
+  // own import resolve to ONE `@plone/cmsui`; were it two, every `toBe` below
+  // would be comparing distinct copies and quietly proving nothing.
   it('registers the very component objects cmsui imports', () => {
     expect(aurora.getWidget('align')).toBe(AlignWidget);
     expect(aurora.getWidget('image')).toBe(ImageWidget);
     expect(aurora.getWidget('object_browser')).toBe(ObjectBrowserWidget);
-    expect((aurora as any).widgets.default).toBe(TextField);
+    expect((aurora as any).widgets.default).toBe(TextWidget);
   });
 
-  it('builds the layer stack Aurora builds, in the host order', () => {
-    // theming → plate → blocks → layout → cmsui, read off the wrapper's
-    // bootstrap/config.ts. `cmsui` last is the observable end of that order.
+  it('builds the layer stack Aurora builds', () => {
+    // `@plone/theming` sets the list; cmsui no longer appends a layer to it.
     expect((aurora as any).settings.cssLayers).toEqual([
       'theme',
       'base',
       'components',
       'plone-components',
+      'plone-content',
       'utilities',
       'custom',
-      'cmsui',
     ]);
   });
 });
@@ -136,12 +130,18 @@ describe('the absence of Blicca', () => {
   // Since the fixture runs upstream's own installers, each of these is now a
   // statement about Aurora rather than about what this file declined to
   // register — which is the whole reason ticket 15 swapped the fixture.
-  it('registers no `choices` widget', () => {
-    // Read through `choicesWidgetOf`, NOT `getWidget` — see the note on that
-    // helper. `getWidget('choices')` cannot see this registration at all, so
-    // the obvious spelling passes even with Blicca's widget installed.
-    expect(BLICCA_ONLY_REGISTRATIONS.widgetKeys).toEqual(['choices']);
-    expect(choicesWidgetOf(aurora)).toBeUndefined();
+  it('registers its own `choices`, `textarea` and `select`', () => {
+    // Blicca registered `choices` and `textarea` itself until cmsui
+    // 1.0.0-alpha.15 shipped them. `choices` is read through
+    // `choicesWidgetOf`, NOT `getWidget` — see the note on that helper.
+    for (const widget of [
+      choicesWidgetOf(aurora),
+      aurora.getWidget('textarea'),
+      aurora.getWidget('select'),
+    ]) {
+      expect(widget).toBeDefined();
+      expect(String((widget as any)?.name)).not.toMatch(/^Blicca/);
+    }
   });
 
   it('registers no `backgroundColor` style field', () => {
@@ -167,36 +167,24 @@ describe('the absence of Blicca', () => {
     }
   });
 
-  it('registers no `textarea` — the description is a single line here', () => {
-    // Blicca's wrapper registers it; the promo names it rather than ship its
-    // own (ADR 0001), and accepts the one-line description in Aurora proper.
-    expect(BLICCA_ONLY_REGISTRATIONS.namedWidgets).toEqual(['textarea']);
-    for (const key of BLICCA_ONLY_REGISTRATIONS.namedWidgets) {
-      expect(aurora.getWidget(key)).toBeUndefined();
-    }
-  });
-
-  it('has no `select` — a key we deliberately did not claim', () => {
+  it('has no `color_picker` — a key we deliberately did not claim', () => {
     // Registering it would change every other block's fields, which is an
     // upstream patch and not a side effect of installing this block
     // (CONTEXT.md, and the map's out-of-scope list).
-    for (const key of ['select', 'color_picker']) {
-      expect(aurora.getWidget(key)).toBeUndefined();
-    }
+    expect(aurora.getWidget('color_picker')).toBeUndefined();
   });
 });
 
 describe('every promo field resolves to the widget it was designed for', () => {
   // Ticket 15's central risk: "no field may quietly fall through to the
-  // default single-line input". Five fields fall through DELIBERATELY — a
-  // kicker, a title and two action labels are single-line text, and the
-  // description names Blicca's `textarea`, which Aurora proper lacks — so the
+  // default single-line input". Four fields fall through DELIBERATELY — a
+  // kicker, a title and two action labels are single-line text — so the
   // claim is not "nothing falls through" but "exactly these, and nothing
   // else". Spelled as a table so a schema change has to come here and say so.
   const EXPECTED: Record<string, 'ours' | 'upstream' | 'default' | 'absent'> = {
     head_title: 'default',
     title: 'default',
-    description: 'default',
+    description: 'upstream',
     image: 'ours',
     align: 'upstream',
     copy_position: 'upstream',
@@ -242,13 +230,13 @@ describe('every promo field resolves to the widget it was designed for', () => {
     expect(styling?.fields).toEqual(['blockWidth']);
   });
 
-  it('resolves `image` through the field-id rule, which is the only lane that outranks the name', () => {
+  it('resolves `image` through its `widget` key, not through its name', () => {
     // The deliberate naming (CONTEXT.md) is unchanged — the property is still
     // called `image`, because that is the name on disk and the name the server
-    // half reads. What changed is that `getWidgetByFieldId` is fed the schema's
-    // `id`, the ONE lane that runs before the name; a `widget` key alone would
-    // never be consulted for a field called `image`.
-    expect(properties.image.id).toBe('promo_image');
+    // half reads. Since cmsui 1.0.0-alpha.15 the name is looked up among `id`
+    // widgets only, so the host's `image` widget no longer claims the field.
+    expect(aurora.getWidget('image', 'id')).toBeUndefined();
+    expect(properties.image.widget).toBe('promo_image');
     expect(resolveWidget('image', properties.image)).toBe(
       PROMO_WIDGETS.promo_image,
     );
@@ -259,7 +247,7 @@ describe('every promo field resolves to the widget it was designed for', () => {
 });
 
 describe('the promo joins Aurora rather than displacing it', () => {
-  it('leaves upstream’s four blocks intact, teaser above all', () => {
+  it('leaves upstream’s blocks intact, teaser above all', () => {
     // Registration is last-wins by key: this is why the block is `promo` and
     // not `teaser` (CONTEXT.md). Only the real installers can show it —
     // ticket 06's transcription registered no blocks at all.
@@ -326,13 +314,13 @@ describe('the two divergences ticket 02 predicted', () => {
   // a later refactor could reopen either without anything else noticing.
 
   it('leans on no `choices` widget anywhere in the schema', () => {
-    // Predicted failure: a field relying on `choices` degrades to a
-    // single-line text input in Aurora, because only Blicca registers one.
+    // Predicted failure: a field relying on `choices` degraded to a
+    // single-line text input in Aurora, because only Blicca registered one
+    // before cmsui 1.0.0-alpha.15.
     // Closed by ticket 03: `cta_*_variant` carries `widget: 'promo_select'`,
-    // and `getWidgetByName` short-circuits to the DEFAULT once `widget` is a
-    // string — it never reaches `getWidgetByChoices` at all. So the two
-    // fields that DO declare `choices` never resolve through it.
-    expect(choicesWidgetOf(aurora)).toBeUndefined();
+    // and `widget` is looked up before `choices`. So the two
+    // fields that DO declare `choices` never resolve through it, whether or
+    // not the host registers one.
     const properties = allProperties();
     const declaringChoices = Object.entries(properties)
       .filter(([, property]) => property.choices || property.vocabulary)
@@ -396,27 +384,27 @@ describe('what a headless harness cannot reach', () => {
   };
 
   it('cannot mount cmsui’s ObjectBrowserWidget — it needs the edit route', () => {
-    // ADR 0009 recorded exactly this as Blicca's reason for substituting it.
+    // ADR 0009 recorded the route dependency as Blicca's reason for
+    // substituting it.
     // `promo_link` therefore looks the picker up instead of importing one:
     // in Aurora the picker mounts inside the edit route, where Aurora's own
     // teaser picks its target the same way.
-    expect(mountFails(ObjectBrowserWidget)).toMatch(/useLoaderData/);
+    expect(mountFails(ObjectBrowserWidget)).toMatch(/useFetcher/);
   });
 
   it('cannot mount cmsui’s ImageWidget — it needs a data router too', () => {
-    // NEW here, and not recorded anywhere before ticket 15: the image field
-    // — the promo's other deliberate host-widget exception — has the same
-    // dependency, via `useFetcher`. It resolves in Aurora and works inside
+    // The image field — the promo's other deliberate host-widget exception —
+    // has the same dependency. It resolves in Aurora and works inside
     // the edit route; it cannot be exercised in any harness.
     expect(mountFails(ImageWidget as ComponentType<any>)).toMatch(/useFetcher/);
   });
 
   it('mounts the two upstream widgets that carry no route dependency', () => {
     // The other half of the boundary: `align` and the default text field are
-    // pure Quanta components, so those two resolutions ARE exercised, not
+    // plain adapters over Quanta, so those two resolutions ARE exercised, not
     // merely asserted.
     expect(mountFails(AlignWidget as ComponentType<any>)).toBeNull();
-    expect(mountFails(TextField as ComponentType<any>)).toBeNull();
+    expect(mountFails(TextWidget as ComponentType<any>)).toBeNull();
   });
 });
 
@@ -465,6 +453,7 @@ describe('bundle hygiene', () => {
     for (const forbidden of [
       '@plone/cmsui',
       '@plone/components',
+      '@plone/quanta',
       '@plone/blocks',
       '@plone/theming',
       '@plone/layout',

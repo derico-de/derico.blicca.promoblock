@@ -2,6 +2,9 @@
 
 ## 1.0.0a10 (unreleased)
 
+- Develop and test against the `@plone/*` packages the editor ships
+  (`@plone/cmsui` 1.0.0-alpha.15). The borrowed class test now also reads
+  class lists kept in `classes` constants and the sources of `@plone/quanta`.
 - The editor coverage runs in the add-on's own browser test: `invoke e2e`
   starts a Plone with the block installed and checks that the editor offers
   and loads it. It no longer needs an outside site.

@@ -23,15 +23,13 @@
  * portability argument `promo_link` makes for `object_browser`). Only the
  * clear action and the chrome are ours.
  *
- * ## Why the schema needs an `id`
+ * ## Why the schema has an `id`
  *
- * `Field.tsx` resolves `getWidgetByFieldId(id ?? name)` FIRST and
- * unconditionally, so a field named `image` takes the host's image widget and
- * a `widget:` key is never consulted. The field keeps that name — it is the
- * name on disk, and the server half reads it — so the schema declares
- * `id: 'promo_image'` instead, which is the one lane that outranks the
- * name. Nothing else reads that `id`: `BlockSettingsFormRenderer` passes
- * `name={field.name}`, so the value still writes to `image`.
+ * The field is named `image`, the name on disk that the server half reads.
+ * Before cmsui 1.0.0-alpha.15 `Field.tsx` looked up `id ?? name`
+ * first in all widget categories, so that name took the host's image widget
+ * and `widget` was never consulted; `id: 'promo_image'` outranked it. Newer
+ * hosts find this widget through `widget` and ignore the `id`.
  *
  * That schema `id` is not what the host widget receives: it is overridden
  * with the label's own generated id, so the label points at a real control.

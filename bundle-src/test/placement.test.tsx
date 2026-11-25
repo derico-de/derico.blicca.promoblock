@@ -4,7 +4,7 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { AlignWidget } from '@plone/components/quanta';
+import { AlignWidget } from '@plone/cmsui/components/PickerWidgets/PickerWidgets';
 
 import { locales } from '../src/index';
 import PromoSchema from '../src/promo/schema';
@@ -79,7 +79,7 @@ describe('the image placement field', () => {
 
   it('renders as four labelled icon radios in the host widget', () => {
     const { title, default: _default, ...props } = placement();
-    render(<AlignWidget aria-label={title} value="below" onChange={() => {}} {...props} />);
+    render(<AlignWidget name="field" label={title} value="below" onChange={() => {}} {...props} />);
     const radios = screen.getAllByRole('radio');
     expect(radios).toHaveLength(4);
     for (const name of ['Image on top', 'Image left', 'Image right', 'Image below']) {
@@ -142,7 +142,7 @@ describe('the text style field', () => {
 
   it('renders as four labelled icon radios in the host widget', () => {
     const { title, default: _default, ...props } = style();
-    render(<AlignWidget aria-label={title} value="sticky" onChange={() => {}} {...props} />);
+    render(<AlignWidget name="field" label={title} value="sticky" onChange={() => {}} {...props} />);
     expect(screen.getAllByRole('radio')).toHaveLength(4);
     expect((screen.getByRole('radio', { name: 'Sticky' }) as HTMLInputElement).checked).toBe(true);
   });

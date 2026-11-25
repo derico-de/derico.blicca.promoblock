@@ -43,6 +43,11 @@ field-id lane resolves *that* instead. Nothing else reads it:
 `BlockSettingsFormRenderer` passes `name={field.name}`, so the value still
 writes to `image`, and the stored shape is untouched.
 
+AMENDED: since `@plone/cmsui` 1.0.0-alpha.15 the field name is looked up among
+`id` widgets only and a property's `id` is not read. The `widget` key the
+schema also declares now resolves `promo_image`; the `id` stays for older
+editors.
+
 `promo_image` is a **wrapper, not a replacement**. It looks the host's widget up
 as `config.getWidget('image')` at render — the same argument `promo_link` makes
 for `object_browser`: neither implementation can be imported from a block

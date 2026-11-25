@@ -88,13 +88,16 @@ describe('registration', () => {
   });
 
   it('claims no generic key — the ecosystem-wide fix is not ours to make', () => {
-    // `textarea` and `choices` are the host's to register (Blicca does);
-    // `select` and `color_picker` stay unimplemented.
-    for (const key of ['textarea', 'select', 'color_picker']) {
-      expect(upstream.getWidget(key)).toBeUndefined();
+    // `textarea`, `select` and `choices` are the host's to register;
+    // `color_picker` stays unimplemented.
+    const ours = new Set<unknown>(Object.values(PROMO_WIDGETS));
+    for (const key of ['textarea', 'select']) {
+      expect(upstream.getWidget(key)).toBeDefined();
+      expect(ours.has(upstream.getWidget(key))).toBe(false);
     }
+    expect(upstream.getWidget('color_picker')).toBeUndefined();
     // `choices` needs the other access path — `getWidget` cannot see it.
-    expect(choicesWidgetOf(upstream)).toBeUndefined();
+    expect(ours.has(choicesWidgetOf(upstream))).toBe(false);
   });
 
   it('leaves the host widgets the schema leans on untouched', () => {
@@ -210,7 +213,7 @@ describe('promo_link', () => {
   it('mounts the host picker only once Browse is pressed', () => {
     // Through a PROBE picker, not the host's own. Since ticket 15 the
     // registered `object_browser` is cmsui's real ObjectBrowserWidget, and
-    // it calls `useLoaderData()` from Aurora's edit route — it throws the
+    // it calls `useFetcher()` from Aurora's edit route — it throws the
     // moment it is mounted anywhere else, harness included (ADR 0009 records
     // the same fact as Blicca's reason for substituting it). That is a
     // property of upstream's widget, pinned on its own in

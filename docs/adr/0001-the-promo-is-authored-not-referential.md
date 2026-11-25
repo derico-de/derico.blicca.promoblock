@@ -82,6 +82,9 @@ ships no overwrite mechanism. Reference semantics stay with Aurora's teaser.**
    `id: 'promo_image'` — the one resolution lane that runs before the field
    name — so nothing about the stored data changes.
 
+   AMENDED: `@plone/cmsui` 1.0.0-alpha.15 registers `choices`, `textarea` and
+   `select`, so Aurora proper shows the description in a multi-line field too.
+
 5. **Neutral by default; custom properties are the theming API.** The block
    is generic — derico.de is its first consumer, not its subject — so it ships
    **structure** (the placement switch, the rhythm, the image box, the action

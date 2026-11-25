@@ -183,8 +183,8 @@ describe('properties', () => {
 
   it('keep the image field named `image` and put `promo_image` in front of it', () => {
     // The NAME is what is on disk and what the server half reads, so it stays.
-    // The `id` is the only lane that outranks it — getWidgetByFieldId(id ?? name)
-    // runs first — and it is what buys the clear action neither host offers.
+    // `widget` buys the clear action neither host offers. `id` does the same
+    // in editors before cmsui 1.0.0-alpha.15, where the name outranked `widget`.
     expect(PromoSchema().properties.image).toEqual({
       title: 'Image',
       id: 'promo_image',
@@ -203,9 +203,9 @@ describe('properties', () => {
     }
     for (const field of ['cta_primary_variant', 'cta_secondary_variant']) {
       expect(properties[field].widget).toBe('promo_select');
-      // `widget` outranks `choices` in Field.tsx, and `choices` is
-      // Blicca-only — leaning on it would degrade to a text input in Aurora.
-      expect(choicesWidgetOf(upstream)).toBeUndefined();
+      // `widget` outranks `choices` in Field.tsx, so the host's own choices
+      // widget never takes these fields.
+      expect(upstream.getWidget('promo_select')).not.toBe(choicesWidgetOf(upstream));
     }
   });
 

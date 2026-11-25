@@ -61,11 +61,11 @@ describe('the upstream registry fixture', () => {
     expect(upstream.getWidget('plone.app.vocabularies.Catalog')).toBeDefined();
   });
 
-  it('registers no `choices` widget — it is Blicca-only', () => {
+  it('registers a `choices` widget', () => {
     // Via `choicesWidgetOf`: `getWidget('choices')` is blind to the way this
     // widget is registered and returns undefined either way (ticket 15).
-    expect(BLICCA_ONLY_REGISTRATIONS.widgetKeys).toEqual(['choices']);
-    expect(choicesWidgetOf(upstream)).toBeUndefined();
+    expect(choicesWidgetOf(upstream)).toBeDefined();
+    expect(upstream.getWidget('choices')).toBeUndefined();
   });
 
   it('registers blockWidth and only blockWidth as a style field', () => {

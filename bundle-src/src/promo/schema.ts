@@ -173,10 +173,9 @@ function ctaProperties(slot: 'primary' | 'secondary') {
     },
     [`cta_${slot}_variant`]: {
       title: translate(`promoblock.field.cta_${slot}_variant`),
-      // `widget` outranks `choices` in Field.tsx's resolution order, and
-      // `choices` is registered in Blicca only — so a promo field relying on
-      // it would silently degrade to a text input in Aurora. promo_select
-      // reads the `choices` prop spread from this property.
+      // `widget` outranks `choices` in Field.tsx's resolution order, so the
+      // field gets the same select in every host. promo_select reads the
+      // `choices` prop spread from this property.
       widget: 'promo_select',
       choices: [
         ['button', translate('promoblock.variant.button')],
@@ -250,8 +249,7 @@ export function PromoSchema({
         title: translate('promoblock.field.title'),
         placeholder: placeholderOf('title'),
       },
-      // The host's multi-line field. Blicca registers `textarea`; Aurora
-      // proper does not, and there the description is a single line.
+      // The host's multi-line field.
       description: {
         title: translate('promoblock.field.description'),
         widget: 'textarea',
@@ -263,15 +261,12 @@ export function PromoSchema({
       // renaming it or by matching Aurora's image block, which spells it
       // `url` + widget: 'image'.
       //
-      // `id`, on the other hand, is the ONLY lane that can put a widget in
-      // front of that name: getWidgetByFieldId(id ?? name) runs first and
-      // unconditionally, so a bare `image` field takes the host's own image
-      // widget and never consults `widget`. That widget picks and uploads but
-      // offers no way to UNSET what it picked in a block-settings form (in
-      // either host), which left `align` — offered only while an image is set
-      // — stuck on too. `promo_image` wraps the host's widget, keeping the
-      // upload, and adds the clear action; the `widget` key repeats the choice
-      // for a host that ever reorders the two lanes.
+      // The host's own image widget picks and uploads but offers no way to
+      // UNSET what it picked in a block-settings form, which left `align` —
+      // offered only while an image is set — stuck on too. `promo_image` wraps
+      // it, keeping the upload, and adds the clear action. `id` repeats the
+      // choice for editors before cmsui 1.0.0-alpha.15, where the
+      // field name outranked `widget`.
       image: {
         title: translate('promoblock.field.image'),
         id: 'promo_image',
