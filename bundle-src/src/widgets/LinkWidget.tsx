@@ -14,7 +14,7 @@
  * WHY THE PICKER IS LOOKED UP, NEVER IMPORTED. A block add-on cannot import
  * either implementation and stay portable: Blicca's is `pat-contentbrowser`
  * behind `PatternHost`, which does not exist in an npm-installed Aurora, and
- * upstream's calls `useLoaderData()` from the edit route — ADR 0009 records
+ * upstream's calls `useFetcher()` from the edit route — ADR 0009 records
  * that it "would crash under the one-route MemoryRouter" Blicca mounts.
  * `config.getWidget('object_browser')` returns whichever one the host
  * registered, and each works in its own host. Aurora's own teaser picks its
@@ -31,7 +31,7 @@
  * typed, not picked. The picker is an affordance: if the host registers no
  * `object_browser`, the Browse control is simply absent and the field is a
  * plain text input. Dropping this widget entirely leaves the same string
- * behind a default `TextField`, so it needs no migration in either
+ * behind the default text widget, so it needs no migration in either
  * direction — which is why ticket 03 could add it as a late refinement.
  *
  * NOTHING IS SCREENED HERE. Scheme validation is a render-time concern

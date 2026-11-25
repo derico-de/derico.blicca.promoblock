@@ -5,15 +5,11 @@
  * All three keys are **namespaced**. `registerWidget` writes into one global
  * last-wins map (`_data.widgets[key][widgetKey] = definition[widgetKey]`),
  * so a block claiming a generic key changes every other block's fields in
- * the host. A working `choices` is worth fixing for the ecosystem — as an
- * upstream patch, not as a side effect of installing this block (map: out
- * of scope).
+ * the host.
  *
  * `key: 'widget'` puts them where `Field.tsx`'s `getWidgetByName` looks —
- * the lane a schema selects with `widget: 'promo_select'`. The category is
- * cosmetic for lookup, though: `config.getWidget` searches every category
- * flat, so the name is what must not collide, and `promo_` is what keeps it
- * from colliding.
+ * the lane a schema selects with `widget: 'promo_select'`. Widgets of other
+ * blocks share that category, and `promo_` keeps ours from colliding.
  */
 import { PromoSelectWidget } from './SelectWidget';
 import { PromoLinkWidget } from './LinkWidget';
@@ -31,10 +27,9 @@ type WidgetRegistrar = {
 /**
  * Schema `widget:` value → component. Also the list ticket 08 asserts.
  *
- * `promo_image` is reached through the schema property's `id`, not its
- * `widget` — `getWidgetByFieldId` outranks `getWidgetByName`, and the field
- * has to keep the name `image` on disk. Same map either way: `getWidget`
- * searches every category flat, so one registration serves both lanes.
+ * The image property names `promo_image` as its `widget` and, for editors
+ * before cmsui 1.0.0-alpha.15, as its `id`: those gave the field name `image`
+ * precedence over `widget`. One registration serves both.
  */
 export const PROMO_WIDGETS = {
   promo_select: PromoSelectWidget,

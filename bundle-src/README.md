@@ -54,14 +54,11 @@ something fails here rather than in production.
 ## The three sidebar widgets
 
 `src/widgets/` registers `promo_select`, `promo_link` and `promo_image` from
-`install()`. `promo_select` exists because `select` is declared in the
-widget-type union and implemented by nobody, and `choices` is registered only
-by the Blicca wrapper — so a field leaning on it renders a select in
-`@@aurora-edit` and a bare text input in Aurora proper.
+`install()`. `promo_select` gives the fields with `choices` the same select in
+every host; before `@plone/cmsui` 1.0.0-alpha.15 only the Blicca wrapper
+registered a `choices` widget.
 
 The description names the host's `textarea` widget instead of shipping one.
-Blicca registers it; Aurora proper does not, so there the description is a
-single-line input.
 
 **Namespaced keys, always.** `registerWidget` writes into one global
 last-wins map, so claiming a generic key would change every other block's
@@ -71,19 +68,17 @@ not a side effect of installing this block.
 `promo_link` is the composite one: a text input over a bare string, plus a
 Browse disclosure that mounts **the host's own** picker, looked up as
 `config.getWidget('object_browser')` and never imported (Blicca's is a
-`pat-contentbrowser` island; upstream's calls `useLoaderData`). Free text is
+`pat-contentbrowser` island; upstream's calls `useFetcher`). Free text is
 never gated — `mailto:` and `tel:` are typed, not picked, and no host
 implements `allowExternals`. A picked item is stored as
 `../resolveuid/<UID>`, matching `BliccaImageWidget`, because Blicca's
 `apiPath` is `portal.absolute_url()` and persisting a brain's `@id` would
 bake the deploy hostname into content.
 
-`promo_image` is the other composite one, and the only widget reached through
-a schema **`id`** rather than a `widget` key. The field stays named `image` —
-that is the name on disk and the name the server half reads — and
-`getWidgetByFieldId(id ?? name)` runs first and unconditionally, so a `widget`
-key on it would never be consulted. Declaring `id: 'promo_image'` is the one
-lane that outranks the name. The widget wraps `config.getWidget('image')`, so
+`promo_image` is the other composite one. The field stays named `image`, the
+name on disk that the server half reads, and names the widget in `widget`.
+The `id: 'promo_image'` beside it is for editors before `@plone/cmsui`
+1.0.0-alpha.15, where the field name outranked `widget`. The widget wraps `config.getWidget('image')`, so
 the host keeps picking and uploading, and adds what neither host offers from a
 block-settings form: a label, a thumbnail of what is stored, and a **Clear**
 button writing `null`. See ADR 0004.
