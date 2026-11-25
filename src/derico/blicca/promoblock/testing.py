@@ -9,6 +9,7 @@ from plone.app.testing import IntegrationTesting
 from plone.app.testing import PloneSandboxLayer
 from plone.app.testing import SITE_OWNER_NAME
 from plone.app.testing import SITE_OWNER_PASSWORD
+from plone.blicca.auroraeditor.testing import PLONE_BLICCA_AURORAEDITOR_BROWSER_FIXTURE
 from plone.testing.zope import WSGI_SERVER_FIXTURE
 
 import derico.blicca.promoblock
@@ -45,6 +46,26 @@ FUNCTIONAL_TESTING = FunctionalTesting(
 ACCEPTANCE_TESTING = FunctionalTesting(
     bases=(FIXTURE, WSGI_SERVER_FIXTURE),
     name="DericoBliccaPromoblockLayer:AcceptanceTesting",
+)
+
+
+class DericoBliccaPromoblockE2ELayer(PloneSandboxLayer):
+    """The browser tests' site: the editor's browser base with this add-on."""
+
+    defaultBases = (PLONE_BLICCA_AURORAEDITOR_BROWSER_FIXTURE,)
+
+    def setUpZope(self, app, configurationContext):
+        self.loadZCML(package=derico.blicca.promoblock)
+
+    def setUpPloneSite(self, portal):
+        self.applyProfile(portal, "derico.blicca.promoblock:default")
+
+
+E2E_FIXTURE = DericoBliccaPromoblockE2ELayer()
+
+E2E_TESTING = FunctionalTesting(
+    bases=(E2E_FIXTURE, WSGI_SERVER_FIXTURE),
+    name="DericoBliccaPromoblockLayer:E2ETesting",
 )
 
 

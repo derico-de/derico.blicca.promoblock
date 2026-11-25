@@ -2,6 +2,9 @@
 
 ## 1.0.0a10 (unreleased)
 
+- The editor coverage runs in the add-on's own browser test: `invoke e2e`
+  starts a Plone with the block installed and checks that the editor offers
+  and loads it. It no longer needs an outside site.
 
 - The editor half is linted: `pnpm lint` fails on literal JSX text and on a
   literal `aria-label`, `alt`, `placeholder` or `title`. Tests fail when a
