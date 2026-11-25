@@ -342,6 +342,18 @@ pnpm typecheck
 uv run --extra test pytest
 ```
 
+Browser tests: `src/derico/blicca/promoblock/browser_tests/test_e2e.py` drives the
+Aurora editor in Chrome against a Plone site that its own plone.app.testing
+layer starts, with this add-on installed. It never talks to a running
+instance. It needs `pnpm` and Chrome or Chromium.
+
+```bash
+uv run --frozen --extra test invoke e2e
+```
+
+The task writes its log to `var/test-logs/` and ends with a summary. Only one
+browser suite runs at a time on a machine, so it waits for a running one.
+
 `test/seam-lockstep.test.ts` checks that the property table in this README
 matches the stylesheet literally, so keep the two in step. Design decisions
 are recorded in `docs/adr/`.
