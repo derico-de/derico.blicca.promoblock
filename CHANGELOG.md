@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0a10 (unreleased)
+## 1.0.0a10 (2026-11-26)
 
 - Develop and test against the `@plone/*` packages the editor ships
   (`@plone/cmsui` 1.0.0-alpha.15). The borrowed class test now also reads
