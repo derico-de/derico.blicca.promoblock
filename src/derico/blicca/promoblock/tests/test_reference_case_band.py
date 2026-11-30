@@ -120,7 +120,7 @@ class ReferenceCaseTestCase:
             self.page,
             self.request,
             blocks,
-            {"items": [MAIN_REGION]},
+            {"items": []},
         )
 
 

@@ -163,7 +163,7 @@ class ReferenceCaseTestCase:
             self.page,
             self.request,
             blocks,
-            {"items": [MAIN_REGION]},
+            {"items": []},
         )
 
     def promo_markup(self, html):
