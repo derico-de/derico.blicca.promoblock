@@ -14,7 +14,7 @@ Registered as ``(context, request)`` subscription adapters providing
 ``IBlockFieldSerializationTransformer`` / ``IBlockFieldDeserializationTransformer``,
 for both ``IBlocks`` content and the site root — a footer stored on the root
 renders on every page. plone.restapi's ``NestedBlocksVisitor`` recurses into
-the somersault value tree, so a promo nested in a Plate tree is transformed
+the Plate region value tree, so a promo nested in a Plate tree is transformed
 too, on restapi GET and on classic rendering alike. That is what keeps the
 editor canvas and the public renderer seeing identical data.
 

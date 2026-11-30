@@ -30,7 +30,7 @@ dependencies = [
     # as incompatible, so this floor is required, not just recommended.
     # 1.0.0a6: the bundle imports react-i18next for its translated editor
     # labels, a shared module older editors do not provide.
-    "plone.blicca.auroraeditor>=1.0.0a6",
+    "plone.blicca.auroraeditor>=2.0.0a1",
 ]
 
 [project.optional-dependencies]

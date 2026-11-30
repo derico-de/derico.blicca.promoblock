@@ -50,8 +50,8 @@ from plone.app.testing import logout
 from plone.app.testing import setRoles
 from plone.app.testing import TEST_USER_ID
 from plone.app.testing import TEST_USER_NAME
-from plone.blicca.auroraeditor import SOMERSAULT_BLOCK_ID
-from plone.blicca.auroraeditor import SOMERSAULT_BLOCK_TYPE
+from plone.blicca.auroraeditor import MAIN_REGION
+from plone.blicca.auroraeditor import PLATE_TYPE
 from plone.blicca.auroraeditor.browser.rendering.blocks_view import render_blocks
 from plone.blicca.auroraeditor.browser.rendering.scales import path_of
 from plone.restapi.behaviors import IBlocks
@@ -111,8 +111,8 @@ class ReferenceCaseTestCase:
     def render(self, node):
         """The markup the published page emits for a page holding one band."""
         blocks = {
-            SOMERSAULT_BLOCK_ID: {
-                "@type": SOMERSAULT_BLOCK_TYPE,
+            MAIN_REGION: {
+                "@type": PLATE_TYPE,
                 "value": [node],
             }
         }
@@ -120,7 +120,7 @@ class ReferenceCaseTestCase:
             self.page,
             self.request,
             blocks,
-            {"items": [SOMERSAULT_BLOCK_ID]},
+            {"items": []},
         )
 
 
