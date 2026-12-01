@@ -110,7 +110,7 @@ package; the tables below use the English labels.
 | Field | What it does |
 |---|---|
 | Block width | The editor's regular width picker |
-| Background | A background colour, only if the site offers a palette |
+| Background | A background colour, or None, from the editor's `block_style_fields` record. Only shown if the site offers a palette |
 | Image placement | Image on top, left, right or below, picked from an icon row. Shown only once an image is set |
 | Text style | Sticky, top, middle or bottom, picked from an icon row: where the text sits beside the image. Sticky keeps it in view while the image scrolls past. Shown only with the image left or right |
 

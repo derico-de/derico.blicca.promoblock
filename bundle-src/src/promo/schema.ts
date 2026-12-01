@@ -70,10 +70,12 @@ function filled(value: unknown): boolean {
 }
 
 /**
- * Backgrounds are the host's palette, not ours — `backgroundField` returns
- * `null` where the host registers none, so the control is absent in Aurora
- * proper BY MECHANISM rather than by a flag we maintain. Verbatim from
- * `collective.fragmentsblock`. Computed from the registry at schema-build
+ * Backgrounds are the host's palette, not ours. The registry is asked only
+ * to leave the control out where the host registers no definitions, so it is
+ * absent in Aurora proper BY MECHANISM rather than by a flag we maintain. The
+ * field is declared without choices or a default: the editor fills in "None"
+ * first, the definitions and the neutral `none` default from the
+ * `block_style_fields` record. Computed from the registry at schema-build
  * time, never from form data, so fact 2 does not touch it.
  *
  * REVISIT (ticket 03, 2026-09-02): if Aurora proper ever registers block
@@ -87,20 +89,10 @@ function backgroundField(data: Record<string, unknown>) {
     data,
     blockType: PROMO_BLOCK_TYPE,
     fieldName: BACKGROUND_FIELD_NAME,
-  }) as Array<{ name?: unknown; label?: unknown }>;
-  const choices = definitions
-    .filter((definition) => typeof definition?.name === 'string')
-    .map((definition) => [
-      definition.name,
-      definition.name === 'none'
-        ? translate('promoblock.background.none')
-        : definition.label || definition.name,
-    ]);
-  if (!choices.length) return null;
+  }) as unknown[];
+  if (!definitions.length) return null;
   return {
     title: translate('promoblock.field.background'),
-    choices,
-    ...(choices.some(([name]) => name === 'none') ? { default: 'none' } : {}),
     styleField: true,
   };
 }

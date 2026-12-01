@@ -116,7 +116,7 @@ class PromoBlockView(BaseBlockView):
         """``.promo``, the effective placement (always) and ``has--copy--<position>``.
 
         The block owns its root; ``block block-promo has--block-width--<w>``
-        and any ``has--backgroundColor--`` are the host wrapper's stamp,
+        and any ``data-style-background-color`` are the host wrapper's stamp,
         applied outside this markup by the Plate renderer's ``_block_attrs``.
         """
         css = f"promo has--align--{promo_data.effective_align(self.promo)}"

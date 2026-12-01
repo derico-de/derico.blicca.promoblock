@@ -262,12 +262,12 @@ class TestTheTableRestated(PromoViewTestCase):
 
     def test_the_root_is_our_own_div_never_the_host_stamp(self):
         # `block block-promo has--block-width--<w>` and any
-        # `has--backgroundColor--` are stamped on the wrapper OUTSIDE this
+        # `data-style-background-color` are stamped on the wrapper OUTSIDE this
         # markup, by the Plate renderer's `_block_attrs`. Emitting them here
         # would double them.
         markup = self.render(dict(self.FULL, blockWidth="full", backgroundColor="grey"))
         assert markup.startswith('<div class="promo has--align--left">')
-        for owned in ("block-promo", "has--block-width--", "has--backgroundColor--"):
+        for owned in ("block-promo", "has--block-width--", "data-style-background-color"):
             assert owned not in markup
 
     def test_the_root_keeps_its_tag_and_classes_when_a_card_link_appears(self):
