@@ -49,4 +49,29 @@
     <value key="weight">100</value>
   </records>
 
+  <!-- The promo's two style fields, added to the editor's record. The editor
+       offers them on this block (styleField: true) and writes the chosen
+       name on its wrapper as data-style-image-placement and
+       data-style-copy-position; promo-block.css lays the promo out from
+       them. They need rules for descendants, so the definitions carry no
+       custom properties. A site may drop names it does not want offered.
+       purge="false" on the value keeps the other style fields, and on the
+       elements it keeps a site's own changes. -->
+  <record name="plone.blicca.auroraeditor.block_style_fields">
+    <value purge="false">
+      <element key="imagePlacement" purge="false">[
+  {"name": "top", "label": "Image on top"},
+  {"name": "left", "label": "Image left"},
+  {"name": "right", "label": "Image right"},
+  {"name": "below", "label": "Image below"}
+]</element>
+      <element key="copyPosition" purge="false">[
+  {"name": "sticky", "label": "Sticky"},
+  {"name": "top", "label": "Top"},
+  {"name": "middle", "label": "Middle"},
+  {"name": "bottom", "label": "Bottom"}
+]</element>
+    </value>
+  </record>
+
 </registry>

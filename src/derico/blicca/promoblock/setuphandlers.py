@@ -22,6 +22,7 @@ class HiddenProfiles:
             "derico.blicca.promoblock.upgrades:1001",
             "derico.blicca.promoblock.upgrades:1002",
             "derico.blicca.promoblock.upgrades:1003",
+            "derico.blicca.promoblock.upgrades:1004",
         ]
 
 
