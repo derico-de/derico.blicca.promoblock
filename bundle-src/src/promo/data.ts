@@ -23,8 +23,8 @@ export type PromoData = {
   title?: unknown;
   description?: unknown;
   image?: unknown;
-  align?: unknown;
-  copy_position?: unknown;
+  imagePlacement?: unknown;
+  copyPosition?: unknown;
   card_link?: unknown;
   cta_primary_label?: unknown;
   cta_primary_link?: unknown;
@@ -51,22 +51,28 @@ export type CtaSlot = (typeof CTA_SLOTS)[number];
 /** Ticket 03 Q5: a variant that was never stored renders as a button. */
 export const DEFAULT_VARIANT = 'button';
 
-/** Ticket 03 Q5 / ticket 17 rule 1: no usable placement means "above the copy". */
-export const DEFAULT_ALIGN = 'center';
-
 /**
- * What the placement picker can produce, in its order; anything else is not a
- * placement. `center` is "image on top", the stored spelling since 1.0.0a1.
+ * The two style fields of the promo (README, Style fields). Each has an entry
+ * in the editor's `block_style_fields` record, so the block wrapper carries
+ * the stored name as `data-style-image-placement` / `data-style-copy-position`
+ * on both surfaces, and the stylesheet lays the promo out by those attributes.
  */
-export const ALIGNMENTS = ['center', 'left', 'right', 'below'] as const;
-export type Alignment = (typeof ALIGNMENTS)[number];
+export const IMAGE_PLACEMENT_FIELD = 'imagePlacement';
+export const COPY_POSITION_FIELD = 'copyPosition';
+
+/** No usable placement means "image on top of the copy". */
+export const DEFAULT_PLACEMENT = 'top';
+
+/** What the placement picker can produce, in its order. */
+export const PLACEMENTS = ['top', 'left', 'right', 'below'] as const;
+export type Placement = (typeof PLACEMENTS)[number];
 
 /** The placements that put the copy in a column beside the picture. */
 export const SIDE_BY_SIDE = ['left', 'right'] as const;
 
 /**
  * Where the copy column sits beside the picture, in the picker's order.
- * `middle` is the default and emits no class.
+ * `middle` is the default: the sheet needs no rule for it.
  */
 export const COPY_POSITIONS = ['sticky', 'top', 'middle', 'bottom'] as const;
 export type CopyPosition = (typeof COPY_POSITIONS)[number];
@@ -317,24 +323,20 @@ export function isBlank(data: PromoData): boolean {
   return !hasImage(data) && !copy && actions(data).length === 0;
 }
 
-/**
- * The class modifier's value — the **effective** placement, never the stored
- * one (ticket 17 rule 1). Emitted always, so an image-less promo carries
- * `has--align--center` and the sheet has one selector family, not two.
- */
-export function effectiveAlign(data: PromoData): Alignment {
-  if (!hasImage(data)) return DEFAULT_ALIGN;
-  const stored = text(data.align) as Alignment;
-  return ALIGNMENTS.includes(stored) ? stored : DEFAULT_ALIGN;
+/** The placement the promo is laid out with: `top` without an image. */
+export function effectivePlacement(data: PromoData): Placement {
+  if (!hasImage(data)) return DEFAULT_PLACEMENT;
+  const stored = text(data.imagePlacement) as Placement;
+  return PLACEMENTS.includes(stored) ? stored : DEFAULT_PLACEMENT;
 }
 
 export function besideCopy(data: PromoData): boolean {
-  return (SIDE_BY_SIDE as readonly string[]).includes(effectiveAlign(data));
+  return (SIDE_BY_SIDE as readonly string[]).includes(effectivePlacement(data));
 }
 
 /** The copy column's effective position; `middle` unless beside the picture. */
 export function copyPosition(data: PromoData): CopyPosition {
-  const stored = text(data.copy_position) as CopyPosition;
+  const stored = text(data.copyPosition) as CopyPosition;
   if (!besideCopy(data) || !COPY_POSITIONS.includes(stored)) return DEFAULT_COPY_POSITION;
   return stored;
 }
@@ -347,7 +349,7 @@ export function copyPosition(data: PromoData): CopyPosition {
  * This is what makes Q8's silent resolutions acceptable: every row that
  * discards something an author typed is announced on the canvas and nowhere
  * else. Rows 2 and 3 (a half-filled action), row 5 (a card link the labels
- * have orphaned), row 7 (an `align` with no image left to place), row 8 (a
+ * have orphaned), row 7 (a placement with no image left to place), row 8 (a
  * link that fails the Q7 screen), and an image value that is not a picture URL
  * at all.
  *
@@ -399,10 +401,10 @@ export function warnings(data: PromoData): string[] {
   } else if (card && !screenLink(card)) {
     notes.push(translate('promoblock.note.card_link_bad', { value: card }));
   }
-  if (text(data.align) && !hasImage(data)) {
+  if (text(data.imagePlacement) && !hasImage(data)) {
     notes.push(translate('promoblock.note.placement_ignored'));
   }
-  const position = text(data.copy_position);
+  const position = text(data.copyPosition);
   if (position && position !== DEFAULT_COPY_POSITION && copyPosition(data) !== position) {
     notes.push(translate('promoblock.copy_position.ignored'));
   }

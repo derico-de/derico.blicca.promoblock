@@ -39,7 +39,7 @@ const CASES: { name: string; data: PromoData }[] = JSON.parse(
 ).cases;
 
 /**
- * The fixture covers `center`, `left` and `below`, never `right`. `right` reverses the grid
+ * The fixture covers `top`, `left` and `below`, never `right`. `right` reverses the grid
  * template and re-places both children, which is three selectors the fixture
  * corpus cannot reach — and a promo with a card link and a title is what the
  * hover affordance hangs off. Written here rather than added to the fixture:
@@ -51,7 +51,7 @@ const SYNTHETIC: { name: string; data: PromoData }[] = [
     name: 'image-right',
     data: {
       image: 'https://example.com/promo.jpg',
-      align: 'right',
+      imagePlacement: 'right',
       title: 'Beside the copy, mirrored',
       description: 'The placement `right` reverses the two grid tracks.',
     },
@@ -67,10 +67,28 @@ const SYNTHETIC: { name: string; data: PromoData }[] = [
 ];
 
 /**
- * The host's wrapper stamp at full width, which the sheet's full-width rules
- * reach through (its third exception to descent).
+ * The host's wrapper stamp, at the default width and at full width, which
+ * the sheet's full-width rules reach through (its third exception to
+ * descent).
  */
-const FULL_WIDTH_HOST = 'block block-promo has--block-width--full';
+const HOSTS = ['block block-promo', 'block block-promo has--block-width--full'];
+
+/**
+ * The style fields the host writes on its wrapper, as `data-style-<kebab>`
+ * with the stored name. Both hosts write a name only where a definition
+ * exists, and the promo defines every name this corpus stores.
+ */
+const STYLE_FIELDS = { imagePlacement: 'image-placement', copyPosition: 'copy-position' };
+
+function hostWrapper(className: string, data: PromoData): HTMLElement {
+  const host = document.createElement('div');
+  host.className = className;
+  for (const [field, attribute] of Object.entries(STYLE_FIELDS)) {
+    const value = (data as Record<string, unknown>)[field];
+    if (typeof value === 'string') host.setAttribute(`data-style-${attribute}`, value);
+  }
+  return host;
+}
 
 /** One document holding every state, so a selector may match in any of them. */
 function corpus(): HTMLElement {
@@ -78,12 +96,13 @@ function corpus(): HTMLElement {
   for (const { data } of [...CASES, ...SYNTHETIC]) {
     // Both surfaces: `view` is the public page and the Aurora rendering,
     // `edit` adds the canvas chrome the sheet also dresses.
-    root.append(render(<PromoView data={data} />).container);
-    root.append(render(<PromoEdit data={data} />).container);
-    const host = document.createElement('div');
-    host.className = FULL_WIDTH_HOST;
-    host.append(render(<PromoView data={data} />).container);
-    root.append(host);
+    for (const className of HOSTS) {
+      const view = hostWrapper(className, data);
+      view.append(render(<PromoView data={data} />).container);
+      const edit = hostWrapper(className, data);
+      edit.append(render(<PromoEdit data={data} />).container);
+      root.append(view, edit);
+    }
   }
   return root;
 }
@@ -94,6 +113,12 @@ function corpus(): HTMLElement {
  * has thought about fails here instead of passing untested.
  */
 const STRIPPABLE = /:hover\b/g;
+/**
+ * `:is()` and `:has()` only group and relate selectors jsdom can match, so
+ * they stay in the selector it matches; the placement asks `:has()` whether
+ * there is a picture to place.
+ */
+const STRUCTURAL = /:(?:is|has)\(/g;
 const REMAINING_PSEUDO = /::?[a-z-]+/gi;
 
 function selectors(css: string): string[] {
@@ -115,9 +140,9 @@ describe('the sheet can reach the markup', () => {
     expect(ALL).toContain('.promo');
   });
 
-  it('uses no pseudo-class beyond the allowlisted :hover', () => {
+  it('uses no pseudo-class beyond the allowlisted :hover, :is() and :has()', () => {
     const exotic = ALL.filter((selector) =>
-      selector.replace(STRIPPABLE, '').match(REMAINING_PSEUDO),
+      selector.replace(STRIPPABLE, '').replace(STRUCTURAL, '(').match(REMAINING_PSEUDO),
     );
     expect(exotic).toEqual([]);
   });

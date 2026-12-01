@@ -18,6 +18,7 @@ import PromoEdit from './promo/PromoEdit';
 import PromoIcon from './promo/PromoIcon';
 import PromoView from './promo/PromoView';
 import PromoSchema, { PROMO_BLOCK_TYPE } from './promo/schema';
+import { registerPromoStyleFields } from './promo/style-fields';
 import { registerPromoWidgets } from './widgets';
 import './styles.css';
 
@@ -52,6 +53,8 @@ export default function install(config: any) {
   // Before the block entry, so a host that reads the registry the moment a
   // block appears finds the widgets its schema names already present.
   registerPromoWidgets(config);
+  // Before the schema first runs, which asks for the style fields' definitions.
+  registerPromoStyleFields(config);
   config.blocks.blocksConfig[PROMO_BLOCK_TYPE] = PromoBlockInfo;
   return config;
 }

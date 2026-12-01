@@ -186,12 +186,13 @@ class TestThePublishedBand(ReferenceCaseTestCase):
             assert stamped not in inner
 
     def test_an_image_less_band_is_centred_whatever_was_stored(self):
-        # Ticket 17 rule 1, on the case that motivated it: the band has no
-        # picture, so the effective placement is `center` even if a stored
-        # `align` survives from an image the author removed.
-        markup = self.render(band_node(align="left"))
-        assert 'class="promo has--align--center"' in markup
-        assert markup.count("has--align--") == 1
+        # Ticket 17 rule 1, on the case that motivated it: a stored placement
+        # survives from an image the author removed. The wrapper still carries
+        # it, but the promo has no `.promo-image` child, which the
+        # stylesheet's placement rules require, so the band stacks.
+        markup = self.render(band_node(imagePlacement="left"))
+        assert 'data-style-image-placement="left"' in markup
+        assert '<div class="promo">' in markup
         assert "promo-image" not in markup
 
 

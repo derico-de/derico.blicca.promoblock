@@ -27,7 +27,7 @@ const fieldsetTitles = () => schema().fieldsets.map((fieldset) => fieldset.title
 const fieldTitles = () =>
   Object.fromEntries(
     Object.entries(schema().properties as Record<string, any>)
-      .filter(([name]) => !['align', 'copy_position'].includes(name))
+      .filter(([name]) => !['imagePlacement', 'copyPosition'].includes(name))
       .map(([name, field]) => [name, field.title]),
   );
 

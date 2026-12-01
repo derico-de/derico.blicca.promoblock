@@ -19,7 +19,7 @@ def _site(integration):
 
 
 @pytest.mark.parametrize(
-    "data, align, variants, expected",
+    "data, placement, variants, expected",
     [
         ({"blockWidth": "narrow"}, "center", STOCK, "large"),
         ({"blockWidth": "narrow"}, "left", STOCK, "small"),
@@ -32,8 +32,8 @@ def _site(integration):
         ({"blockWidth": "full"}, "left", WITH_FULLWIDTH, "fullwidth"),
     ],
 )
-def test_the_smallest_variant_covering_the_image_wins(data, align, variants, expected):
-    assert picture.variant_for(data, align, variants) == expected
+def test_the_smallest_variant_covering_the_image_wins(data, placement, variants, expected):
+    assert picture.variant_for(data, placement, variants) == expected
 
 
 def test_no_usable_variant_means_no_ladder():

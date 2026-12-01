@@ -3,11 +3,11 @@ import config from "@plone/registry";
 import { getI18n } from "react-i18next";
 import { getStyleFieldDefinitionsFromRegistry } from "@plone/helpers";
 import { useId, useRef, useState, useCallback, createElement } from "react";
-const promoblock$1 = { "fieldset": { "default": "Standard", "actions": "Aktionen", "styling": "Gestaltung" }, "field": { "head_title": "Dachzeile", "title": "Titel", "description": "Beschreibung", "image": "Bild", "cta_primary_label": "Beschriftung der primären Aktion", "cta_primary_link": "Link der primären Aktion", "cta_primary_variant": "Stil der primären Aktion", "cta_secondary_label": "Beschriftung der sekundären Aktion", "cta_secondary_link": "Link der sekundären Aktion", "cta_secondary_variant": "Stil der sekundären Aktion", "card_link": "Kartenlink", "card_link_hint": "Macht das ganze Promo anklickbar. Wird ignoriert, solange eine Aktion eine Beschriftung hat.", "block_width": "Blockbreite", "background": "Hintergrund" }, "variant": { "button": "Schaltfläche", "link": "Link" }, "image": { "clear": "Entfernen", "no_widget": "In diesem Editor ist kein Bild-Widget registriert." }, "link": { "browse": "Durchsuchen…" }, "placement": { "title": "Bildposition", "center": "Bild oben", "left": "Bild links", "right": "Bild rechts", "below": "Bild unten" }, "copy_position": { "title": "Textstil", "sticky": "Fixiert", "top": "Oben", "middle": "Mitte", "bottom": "Unten", "ignored": "Der Textstil wird ignoriert: Das Bild steht nicht neben dem Text." }, "placeholder": { "head_title": "Dachzeile", "title": "Titel", "description": "Beschreibung", "cta_primary_label": "Primäre Aktion", "cta_secondary_label": "Sekundäre Aktion", "link": "/seite, https://… oder mailto:…" }, "note": { "image_gone": "Das Bild, auf das dieses Promo verweist, existiert nicht mehr. Das Promo wird ohne Bild angezeigt.", "image_unknown": "„{{value}}“ ist kein Bild, das dieser Block anzeigen kann.", "cta_primary_no_link": "Die primäre Aktion hat eine Beschriftung, aber keinen Link, und wird deshalb nicht angezeigt.", "cta_primary_no_label": "Die primäre Aktion hat einen Link, aber keine Beschriftung, und wird deshalb nicht angezeigt.", "cta_primary_bad_link": "Der Link „{{value}}“ der primären Aktion ist kein Link, dem dieser Block folgt. Die Aktion wird deshalb nicht angezeigt.", "cta_secondary_no_link": "Die sekundäre Aktion hat eine Beschriftung, aber keinen Link, und wird deshalb nicht angezeigt.", "cta_secondary_no_label": "Die sekundäre Aktion hat einen Link, aber keine Beschriftung, und wird deshalb nicht angezeigt.", "cta_secondary_bad_link": "Der Link „{{value}}“ der sekundären Aktion ist kein Link, dem dieser Block folgt. Die Aktion wird deshalb nicht angezeigt.", "card_link_ignored": "Der Kartenlink wird ignoriert, solange eine Aktion eine Beschriftung hat: Die Aktionen nehmen die Klicks entgegen.", "card_link_bad": "Der Kartenlink „{{value}}“ ist kein Link, dem dieser Block folgt.", "placement_ignored": "Die Bildposition wird ignoriert: Es gibt kein Bild, das platziert werden könnte." } };
+const promoblock$1 = { "fieldset": { "default": "Standard", "actions": "Aktionen", "styling": "Gestaltung" }, "field": { "head_title": "Dachzeile", "title": "Titel", "description": "Beschreibung", "image": "Bild", "cta_primary_label": "Beschriftung der primären Aktion", "cta_primary_link": "Link der primären Aktion", "cta_primary_variant": "Stil der primären Aktion", "cta_secondary_label": "Beschriftung der sekundären Aktion", "cta_secondary_link": "Link der sekundären Aktion", "cta_secondary_variant": "Stil der sekundären Aktion", "card_link": "Kartenlink", "card_link_hint": "Macht das ganze Promo anklickbar. Wird ignoriert, solange eine Aktion eine Beschriftung hat.", "block_width": "Blockbreite", "background": "Hintergrund" }, "variant": { "button": "Schaltfläche", "link": "Link" }, "image": { "clear": "Entfernen", "no_widget": "In diesem Editor ist kein Bild-Widget registriert." }, "link": { "browse": "Durchsuchen…" }, "placement": { "title": "Bildposition", "top": "Bild oben", "left": "Bild links", "right": "Bild rechts", "below": "Bild unten" }, "copy_position": { "title": "Textstil", "sticky": "Fixiert", "top": "Oben", "middle": "Mitte", "bottom": "Unten", "ignored": "Der Textstil wird ignoriert: Das Bild steht nicht neben dem Text." }, "placeholder": { "head_title": "Dachzeile", "title": "Titel", "description": "Beschreibung", "cta_primary_label": "Primäre Aktion", "cta_secondary_label": "Sekundäre Aktion", "link": "/seite, https://… oder mailto:…" }, "note": { "image_gone": "Das Bild, auf das dieses Promo verweist, existiert nicht mehr. Das Promo wird ohne Bild angezeigt.", "image_unknown": "„{{value}}“ ist kein Bild, das dieser Block anzeigen kann.", "cta_primary_no_link": "Die primäre Aktion hat eine Beschriftung, aber keinen Link, und wird deshalb nicht angezeigt.", "cta_primary_no_label": "Die primäre Aktion hat einen Link, aber keine Beschriftung, und wird deshalb nicht angezeigt.", "cta_primary_bad_link": "Der Link „{{value}}“ der primären Aktion ist kein Link, dem dieser Block folgt. Die Aktion wird deshalb nicht angezeigt.", "cta_secondary_no_link": "Die sekundäre Aktion hat eine Beschriftung, aber keinen Link, und wird deshalb nicht angezeigt.", "cta_secondary_no_label": "Die sekundäre Aktion hat einen Link, aber keine Beschriftung, und wird deshalb nicht angezeigt.", "cta_secondary_bad_link": "Der Link „{{value}}“ der sekundären Aktion ist kein Link, dem dieser Block folgt. Die Aktion wird deshalb nicht angezeigt.", "card_link_ignored": "Der Kartenlink wird ignoriert, solange eine Aktion eine Beschriftung hat: Die Aktionen nehmen die Klicks entgegen.", "card_link_bad": "Der Kartenlink „{{value}}“ ist kein Link, dem dieser Block folgt.", "placement_ignored": "Die Bildposition wird ignoriert: Es gibt kein Bild, das platziert werden könnte." } };
 const de = {
   promoblock: promoblock$1
 };
-const promoblock = { "fieldset": { "default": "Default", "actions": "Actions", "styling": "Styling" }, "field": { "head_title": "Kicker", "title": "Title", "description": "Description", "image": "Image", "cta_primary_label": "Primary action label", "cta_primary_link": "Primary action link", "cta_primary_variant": "Primary action style", "cta_secondary_label": "Secondary action label", "cta_secondary_link": "Secondary action link", "cta_secondary_variant": "Secondary action style", "card_link": "Card link", "card_link_hint": "Makes the whole promo clickable. Ignored while either action has a label.", "block_width": "Block width", "background": "Background" }, "variant": { "button": "Button", "link": "Link" }, "image": { "clear": "Clear", "no_widget": "No image widget is registered in this editor." }, "link": { "browse": "Browse…" }, "placement": { "title": "Image placement", "center": "Image on top", "left": "Image left", "right": "Image right", "below": "Image below" }, "copy_position": { "title": "Text style", "sticky": "Sticky", "top": "Top", "middle": "Middle", "bottom": "Bottom", "ignored": "The text style is ignored: the image is not beside the copy." }, "placeholder": { "head_title": "Kicker", "title": "Title", "description": "Description", "cta_primary_label": "Primary action", "cta_secondary_label": "Secondary action", "link": "/page, https://… or mailto:…" }, "note": { "image_gone": "The picture this promo points at no longer exists, so it renders without one.", "image_unknown": "“{{value}}” is not a kind of picture this block can show.", "cta_primary_no_link": "The primary action has a label but no link, so it does not render.", "cta_primary_no_label": "The primary action has a link but no label, so it does not render.", "cta_primary_bad_link": "The primary action link “{{value}}” is not a kind of link this block follows, so the action does not render.", "cta_secondary_no_link": "The secondary action has a label but no link, so it does not render.", "cta_secondary_no_label": "The secondary action has a link but no label, so it does not render.", "cta_secondary_bad_link": "The secondary action link “{{value}}” is not a kind of link this block follows, so the action does not render.", "card_link_ignored": "The card link is ignored while either action has a label — the actions take the clicks.", "card_link_bad": "The card link “{{value}}” is not a kind of link this block follows.", "placement_ignored": "The image placement is ignored: there is no image to place." } };
+const promoblock = { "fieldset": { "default": "Default", "actions": "Actions", "styling": "Styling" }, "field": { "head_title": "Kicker", "title": "Title", "description": "Description", "image": "Image", "cta_primary_label": "Primary action label", "cta_primary_link": "Primary action link", "cta_primary_variant": "Primary action style", "cta_secondary_label": "Secondary action label", "cta_secondary_link": "Secondary action link", "cta_secondary_variant": "Secondary action style", "card_link": "Card link", "card_link_hint": "Makes the whole promo clickable. Ignored while either action has a label.", "block_width": "Block width", "background": "Background" }, "variant": { "button": "Button", "link": "Link" }, "image": { "clear": "Clear", "no_widget": "No image widget is registered in this editor." }, "link": { "browse": "Browse…" }, "placement": { "title": "Image placement", "top": "Image on top", "left": "Image left", "right": "Image right", "below": "Image below" }, "copy_position": { "title": "Text style", "sticky": "Sticky", "top": "Top", "middle": "Middle", "bottom": "Bottom", "ignored": "The text style is ignored: the image is not beside the copy." }, "placeholder": { "head_title": "Kicker", "title": "Title", "description": "Description", "cta_primary_label": "Primary action", "cta_secondary_label": "Secondary action", "link": "/page, https://… or mailto:…" }, "note": { "image_gone": "The picture this promo points at no longer exists, so it renders without one.", "image_unknown": "“{{value}}” is not a kind of picture this block can show.", "cta_primary_no_link": "The primary action has a label but no link, so it does not render.", "cta_primary_no_label": "The primary action has a link but no label, so it does not render.", "cta_primary_bad_link": "The primary action link “{{value}}” is not a kind of link this block follows, so the action does not render.", "cta_secondary_no_link": "The secondary action has a label but no link, so it does not render.", "cta_secondary_no_label": "The secondary action has a link but no label, so it does not render.", "cta_secondary_bad_link": "The secondary action link “{{value}}” is not a kind of link this block follows, so the action does not render.", "card_link_ignored": "The card link is ignored while either action has a label — the actions take the clicks.", "card_link_bad": "The card link “{{value}}” is not a kind of link this block follows.", "placement_ignored": "The image placement is ignored: there is no image to place." } };
 const en = {
   promoblock
 };
@@ -24,8 +24,10 @@ function translate(key, values = {}) {
 }
 const CTA_SLOTS$1 = ["primary", "secondary"];
 const DEFAULT_VARIANT = "button";
-const DEFAULT_ALIGN = "center";
-const ALIGNMENTS = ["center", "left", "right", "below"];
+const IMAGE_PLACEMENT_FIELD = "imagePlacement";
+const COPY_POSITION_FIELD = "copyPosition";
+const DEFAULT_PLACEMENT = "top";
+const PLACEMENTS = ["top", "left", "right", "below"];
 const SIDE_BY_SIDE = ["left", "right"];
 const COPY_POSITIONS = ["sticky", "top", "middle", "bottom"];
 const DEFAULT_COPY_POSITION = "middle";
@@ -104,16 +106,16 @@ function isBlank(data) {
   const copy = [data.head_title, data.title, data.description].some((words) => text(words));
   return !hasImage(data) && !copy && actions(data).length === 0;
 }
-function effectiveAlign(data) {
-  if (!hasImage(data)) return DEFAULT_ALIGN;
-  const stored = text(data.align);
-  return ALIGNMENTS.includes(stored) ? stored : DEFAULT_ALIGN;
+function effectivePlacement(data) {
+  if (!hasImage(data)) return DEFAULT_PLACEMENT;
+  const stored = text(data.imagePlacement);
+  return PLACEMENTS.includes(stored) ? stored : DEFAULT_PLACEMENT;
 }
 function besideCopy(data) {
-  return SIDE_BY_SIDE.includes(effectiveAlign(data));
+  return SIDE_BY_SIDE.includes(effectivePlacement(data));
 }
 function copyPosition(data) {
-  const stored = text(data.copy_position);
+  const stored = text(data.copyPosition);
   if (!besideCopy(data) || !COPY_POSITIONS.includes(stored)) return DEFAULT_COPY_POSITION;
   return stored;
 }
@@ -145,10 +147,10 @@ function warnings(data) {
   } else if (card && !screenLink(card)) {
     notes.push(translate("promoblock.note.card_link_bad", { value: card }));
   }
-  if (text(data.align) && !hasImage(data)) {
+  if (text(data.imagePlacement) && !hasImage(data)) {
     notes.push(translate("promoblock.note.placement_ignored"));
   }
-  const position = text(data.copy_position);
+  const position = text(data.copyPosition);
   if (position && position !== DEFAULT_COPY_POSITION && copyPosition(data) !== position) {
     notes.push(translate("promoblock.copy_position.ignored"));
   }
@@ -199,30 +201,23 @@ function PromoView({ data = {}, isEditMode, placeholders }) {
   const card = cardLink(data);
   const cta = shownActions(data, card, placeholders);
   const copy = kicker.words || title.words || description.words || cta.length > 0;
-  const position = copyPosition(data);
-  const promo = /* @__PURE__ */ jsxs(
-    "div",
-    {
-      className: `promo has--align--${effectiveAlign(data)}${position === DEFAULT_COPY_POSITION ? "" : ` has--copy--${position}`}`,
-      children: [
-        image ? /* @__PURE__ */ jsx("picture", { className: "promo-image", children: /* @__PURE__ */ jsx("img", { src: image, alt: "", decoding: "async", loading: "lazy" }) }) : null,
-        copy ? /* @__PURE__ */ jsxs("div", { className: "promo-copy", children: [
-          kicker.words ? /* @__PURE__ */ jsx("p", { className: `promo-kicker${kicker.modifier}`, children: kicker.words }) : null,
-          title.words ? /* @__PURE__ */ jsx("h2", { className: `promo-title${title.modifier}`, children: title.words }) : null,
-          description.words ? /* @__PURE__ */ jsx("p", { className: `promo-description${description.modifier}`, children: description.words }) : null,
-          cta.length ? /* @__PURE__ */ jsx("div", { className: "promo-actions", children: cta.map((shown, slot) => /* @__PURE__ */ jsx(
-            "a",
-            {
-              className: `promo-cta promo-cta-${shown.variant}${shown.modifier}`,
-              ...linkProps(shown.href, isEditMode),
-              children: shown.label
-            },
-            slot
-          )) }) : null
-        ] }) : null
-      ]
-    }
-  );
+  const promo = /* @__PURE__ */ jsxs("div", { className: "promo", children: [
+    image ? /* @__PURE__ */ jsx("picture", { className: "promo-image", children: /* @__PURE__ */ jsx("img", { src: image, alt: "", decoding: "async", loading: "lazy" }) }) : null,
+    copy ? /* @__PURE__ */ jsxs("div", { className: "promo-copy", children: [
+      kicker.words ? /* @__PURE__ */ jsx("p", { className: `promo-kicker${kicker.modifier}`, children: kicker.words }) : null,
+      title.words ? /* @__PURE__ */ jsx("h2", { className: `promo-title${title.modifier}`, children: title.words }) : null,
+      description.words ? /* @__PURE__ */ jsx("p", { className: `promo-description${description.modifier}`, children: description.words }) : null,
+      cta.length ? /* @__PURE__ */ jsx("div", { className: "promo-actions", children: cta.map((shown, slot) => /* @__PURE__ */ jsx(
+        "a",
+        {
+          className: `promo-cta promo-cta-${shown.variant}${shown.modifier}`,
+          ...linkProps(shown.href, isEditMode),
+          children: shown.label
+        },
+        slot
+      )) }) : null
+    ] }) : null
+  ] });
   return card ? /* @__PURE__ */ jsx("a", { className: "promo-cardlink", ...linkProps(card, isEditMode), children: promo }) : promo;
 }
 function PromoEdit(props) {
@@ -341,44 +336,62 @@ function backgroundField(data) {
   };
 }
 const PLACEMENT_ICONS = {
-  center: ImageTopIcon,
+  top: ImageTopIcon,
   left: ImageLeftIcon,
   right: ImageRightIcon,
   below: ImageBelowIcon
 };
-function placementField() {
-  return {
-    title: translate("promoblock.placement.title"),
-    widget: "align",
-    actions: [...ALIGNMENTS],
-    actionsInfoMap: Object.fromEntries(
-      ALIGNMENTS.map((value) => [
-        value,
-        [PLACEMENT_ICONS[value], translate(`promoblock.placement.${value}`)]
-      ])
-    ),
-    default: DEFAULT_ALIGN
-  };
-}
 const COPY_POSITION_ICONS = {
   sticky: CopyStickyIcon,
   top: CopyTopIcon,
   middle: CopyMiddleIcon,
   bottom: CopyBottomIcon
 };
-function copyPositionField() {
+function offeredNames(field, known, data) {
+  const defined = new Set(
+    getStyleFieldDefinitionsFromRegistry(field, {
+      data,
+      blockType: PROMO_BLOCK_TYPE,
+      fieldName: field
+    }).map((definition) => definition?.name)
+  );
+  if (!known.some((name) => defined.has(name))) return [];
+  const stored = text(data[field]);
+  return known.filter((name) => defined.has(name) || name === stored);
+}
+function iconStyleField(field, known, icons, catalog, fallback, data) {
+  const names = offeredNames(field, known, data);
+  if (!names.length) return null;
   return {
-    title: translate("promoblock.copy_position.title"),
+    title: translate(`${catalog}.title`),
     widget: "align",
-    actions: [...COPY_POSITIONS],
+    actions: names,
     actionsInfoMap: Object.fromEntries(
-      COPY_POSITIONS.map((value) => [
-        value,
-        [COPY_POSITION_ICONS[value], translate(`promoblock.copy_position.${value}`)]
-      ])
+      names.map((name) => [name, [icons[name], translate(`${catalog}.${name}`)]])
     ),
-    default: DEFAULT_COPY_POSITION
+    default: names.includes(fallback) ? fallback : names[0],
+    styleField: true
   };
+}
+function placementField(data = {}) {
+  return iconStyleField(
+    IMAGE_PLACEMENT_FIELD,
+    PLACEMENTS,
+    PLACEMENT_ICONS,
+    "promoblock.placement",
+    DEFAULT_PLACEMENT,
+    data
+  );
+}
+function copyPositionField(data = {}) {
+  return iconStyleField(
+    COPY_POSITION_FIELD,
+    COPY_POSITIONS,
+    COPY_POSITION_ICONS,
+    "promoblock.copy_position",
+    DEFAULT_COPY_POSITION,
+    data
+  );
 }
 function ctaProperties(slot) {
   return {
@@ -416,9 +429,11 @@ function PromoSchema({
   formData = {}
 } = {}) {
   const hasImage2 = filled(formData.image);
-  const besideCopy2 = hasImage2 && SIDE_BY_SIDE.includes(text(formData.align));
+  const besideCopy2 = hasImage2 && SIDE_BY_SIDE.includes(text(formData[IMAGE_PLACEMENT_FIELD]));
   const hasAnyLabel2 = LABEL_FIELDS.some((field) => filled(formData[field]));
   const background = backgroundField(formData);
+  const placement = placementField(formData);
+  const position = copyPositionField(formData);
   return {
     title: "Promo",
     fieldsets: [
@@ -453,8 +468,8 @@ function PromoSchema({
         fields: [
           "blockWidth",
           ...background ? [BACKGROUND_FIELD_NAME] : [],
-          ...hasImage2 ? ["align"] : [],
-          ...besideCopy2 ? ["copy_position"] : []
+          ...placement && hasImage2 ? [IMAGE_PLACEMENT_FIELD] : [],
+          ...placement && position && besideCopy2 ? [COPY_POSITION_FIELD] : []
         ]
       }
     ],
@@ -483,7 +498,7 @@ function PromoSchema({
       // `url` + widget: 'image'.
       //
       // The host's own image widget picks and uploads but offers no way to
-      // UNSET what it picked in a block-settings form, which left `align` —
+      // UNSET what it picked in a block-settings form, which left the placement —
       // offered only while an image is set — stuck on too. `promo_image` wraps
       // it, keeping the upload, and adds the clear action. `id` repeats the
       // choice for editors before cmsui 1.0.0-alpha.15, where the
@@ -493,13 +508,12 @@ function PromoSchema({
         id: "promo_image",
         widget: "promo_image"
       },
-      // A plain data field, not a style field (mirroring Aurora's image block),
-      // so no plugin emits its modifier class — both renderers emit
-      // `has--align--<value>` themselves. `center` means image ABOVE the copy.
-      align: placementField(),
-      // Offered only beside the picture; a value set there survives hidden,
-      // as `align` does without an image.
-      copy_position: copyPositionField(),
+      // Style fields: the host puts the stored name on the block wrapper as
+      // `data-style-image-placement` / `data-style-copy-position`. The copy
+      // position is offered only beside the picture; a value set there
+      // survives hidden, as the placement does without an image.
+      ...placement ? { [IMAGE_PLACEMENT_FIELD]: placement } : {},
+      ...placement && position ? { [COPY_POSITION_FIELD]: position } : {},
       ...ctaProperties("primary"),
       ...ctaProperties("secondary"),
       // The Promo's own target, offered only while both action labels are empty.
@@ -522,6 +536,22 @@ function PromoSchema({
     // Everything is authored, so everything can be left blank.
     required: []
   };
+}
+const STYLE_FIELDS = [
+  { field: IMAGE_PLACEMENT_FIELD, names: PLACEMENTS, catalog: "promoblock.placement" },
+  { field: COPY_POSITION_FIELD, names: COPY_POSITIONS, catalog: "promoblock.copy_position" }
+];
+function registerPromoStyleFields(config2) {
+  for (const { field, names, catalog } of STYLE_FIELDS) {
+    const registered = config2.getUtility({ type: "styleFieldDefinition", name: field });
+    if (registered?.method) continue;
+    config2.registerUtility({
+      type: "styleFieldDefinition",
+      name: field,
+      // Translated on each lookup, so the labels follow the editor's language.
+      method: () => names.map((name) => ({ name, label: translate(`${catalog}.${name}`) }))
+    });
+  }
 }
 const labelClass = "w-fit cursor-default text-xs font-medium text-quanta-pigeon";
 const controlClass = "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
@@ -741,6 +771,7 @@ const PromoBlockInfo = {
 };
 function install(config2) {
   registerPromoWidgets(config2);
+  registerPromoStyleFields(config2);
   config2.blocks.blocksConfig[PROMO_BLOCK_TYPE] = PromoBlockInfo;
   return config2;
 }

@@ -14,10 +14,10 @@
  *   this block has two hosts, and Aurora's stamp is unverified here (no
  *   `@plone/cmsui` in the checkout, no live Aurora per ticket 02). A block
  *   that owns its root does not care.
- * - **`has--align--<value>` is emitted always**, and carries the EFFECTIVE
- *   placement. `align` is a plain data field, so no plugin stamps it; one
- *   selector family in the sheet instead of two, and no image-presence class
- *   is needed anywhere.
+ * - **The placement and the copy position are style fields.** The host
+ *   writes them on its block wrapper as `data-style-image-placement` and
+ *   `data-style-copy-position`, so the root carries no modifier class. The
+ *   sheet asks `:has(> .promo-image)` whether there is a picture to place.
  * - **The card link is a WRAPPER**, outside the root — not a root whose tag
  *   changes to `<a>`. `.promo`'s tag and class list are invariant across every
  *   state, which is the parity this exists to buy. The stretched-link overlay
@@ -41,10 +41,7 @@
 import {
   action,
   cardLink,
-  copyPosition,
   CTA_SLOTS,
-  DEFAULT_COPY_POSITION,
-  effectiveAlign,
   imageSrc,
   labelOf,
   text,
@@ -130,13 +127,8 @@ export function PromoView({ data = {}, isEditMode, placeholders }: PromoViewProp
 
   const copy = kicker.words || title.words || description.words || cta.length > 0;
 
-  const position = copyPosition(data);
   const promo = (
-    <div
-      className={`promo has--align--${effectiveAlign(data)}${
-        position === DEFAULT_COPY_POSITION ? '' : ` has--copy--${position}`
-      }`}
-    >
+    <div className="promo">
       {image ? (
         <picture className="promo-image">
           <img src={image} alt="" decoding="async" loading="lazy" />

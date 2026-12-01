@@ -77,9 +77,11 @@ class TestScreenParity:
         # `default` keys, which are spread into the widget as props and are not
         # reliably written to the node.
         assert ts_scalar("DEFAULT_VARIANT") == promo_data.DEFAULT_VARIANT
-        assert ts_scalar("DEFAULT_ALIGN") == promo_data.DEFAULT_ALIGN
-        assert ts_array("ALIGNMENTS") == promo_data.ALIGNMENTS
+        assert ts_scalar("IMAGE_PLACEMENT_FIELD") == promo_data.IMAGE_PLACEMENT_FIELD
+        assert ts_scalar("DEFAULT_PLACEMENT") == promo_data.DEFAULT_PLACEMENT
+        assert ts_array("PLACEMENTS") == promo_data.PLACEMENTS
         assert ts_array("SIDE_BY_SIDE") == promo_data.SIDE_BY_SIDE
+        assert ts_scalar("COPY_POSITION_FIELD") == promo_data.COPY_POSITION_FIELD
         assert ts_array("COPY_POSITIONS") == promo_data.COPY_POSITIONS
         assert ts_scalar("DEFAULT_COPY_POSITION") == promo_data.DEFAULT_COPY_POSITION
         assert ts_array("CTA_SLOTS") == promo_data.CTA_SLOTS
@@ -254,54 +256,36 @@ class TestTheImageGate:
         assert not promo_data.has_image({"image_url": "mailto:x@y"})
 
 
-class TestEffectiveAlign:
-    """Ticket 17 rule 1: always emitted, always the effective placement."""
+class TestEffectivePlacement:
+    """Ticket 17 rule 1: the picture is sized by the effective placement."""
 
     @pytest.mark.parametrize(
         "data,expected",
         [
-            ({}, "center"),
-            ({"align": "left"}, "center"),
-            ({"align": "left", "image_url": "/p"}, "left"),
-            ({"align": "right", "image_url": "/p"}, "right"),
-            ({"align": "center", "image_url": "/p"}, "center"),
-            ({"align": "below", "image_url": "/p"}, "below"),
-            ({"align": "below"}, "center"),
-            ({"align": "top", "image_url": "/p"}, "center"),
-            ({"align": 42, "image_url": "/p"}, "center"),
-            ({"image_url": "/p"}, "center"),
+            ({}, "top"),
+            ({"imagePlacement": "left"}, "top"),
+            ({"imagePlacement": "left", "image_url": "/p"}, "left"),
+            ({"imagePlacement": "right", "image_url": "/p"}, "right"),
+            ({"imagePlacement": "top", "image_url": "/p"}, "top"),
+            ({"imagePlacement": "below", "image_url": "/p"}, "below"),
+            ({"imagePlacement": "below"}, "top"),
+            ({"imagePlacement": "center", "image_url": "/p"}, "top"),
+            ({"imagePlacement": 42, "image_url": "/p"}, "top"),
+            ({"image_url": "/p"}, "top"),
+            # The key before upgrade step 1004 is no longer read.
+            ({"align": "left", "image_url": "/p"}, "top"),
         ],
     )
     def test_the_effective_placement(self, data, expected):
-        assert promo_data.effective_align(data) == expected
+        assert promo_data.effective_placement(data) == expected
 
-    def test_an_orphaned_align_survives_on_disk(self):
-        # Q8 row 7: `left` stored, image later cleared. The class reads
-        # `center`; the stored value is untouched, so clearing the image is not
-        # a destructive edit.
-        data = {"align": "left"}
-        assert promo_data.effective_align(data) == "center"
-        assert data["align"] == "left"
-
-
-class TestCopyPosition:
-    """The text style applies only beside the picture."""
-
-    @pytest.mark.parametrize(
-        "data,expected",
-        [
-            ({"copy_position": "sticky", "align": "left", "image_url": "/p"}, "sticky"),
-            ({"copy_position": "top", "align": "right", "image_url": "/p"}, "top"),
-            ({"copy_position": "bottom", "align": "left", "image_url": "/p"}, "bottom"),
-            ({"copy_position": "sticky", "align": "center", "image_url": "/p"}, "middle"),
-            ({"copy_position": "top", "align": "below", "image_url": "/p"}, "middle"),
-            ({"copy_position": "sticky", "align": "left"}, "middle"),
-            ({"copy_position": "nowhere", "align": "left", "image_url": "/p"}, "middle"),
-            ({"align": "left", "image_url": "/p"}, "middle"),
-        ],
-    )
-    def test_only_beside_the_picture(self, data, expected):
-        assert promo_data.copy_position(data) == expected
+    def test_an_orphaned_placement_survives_on_disk(self):
+        # Q8 row 7: `left` stored, image later cleared. The promo stacks as
+        # `top`; the stored value is untouched, so clearing the image is not a
+        # destructive edit.
+        data = {"imagePlacement": "left"}
+        assert promo_data.effective_placement(data) == "top"
+        assert data["imagePlacement"] == "left"
 
 
 class TestReadingTolerantly:
@@ -312,6 +296,5 @@ class TestReadingTolerantly:
         assert promo_data.actions(data) == []
         assert promo_data.card_link(data) == ""
         assert promo_data.image_url(data) == ""
-        assert promo_data.effective_align(data) == "center"
+        assert promo_data.effective_placement(data) == "top"
         assert promo_data.has_any_label(data) is False
-        assert promo_data.copy_position(data) == "middle"

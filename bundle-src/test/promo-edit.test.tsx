@@ -74,7 +74,7 @@ describe('delegation', () => {
     expect(() =>
       render(<PromoEdit {...({ data: {}, block: 'b1', onChangeBlock } as any)} />),
     ).not.toThrow();
-    expect(html({})).toContain('<div class="promo has--align--center">');
+    expect(html({})).toContain('<div class="promo">');
   });
 });
 
@@ -119,13 +119,13 @@ describe('the notices', () => {
       /card link .* is not a kind of link/,
     ],
     [
-      'an align with no image left to place',
-      { align: 'left' },
+      'a placement with no image left to place',
+      { imagePlacement: 'left' },
       /no image to place/,
     ],
     [
       'a text style with the image not beside it',
-      { image: '/pic', align: 'center', copy_position: 'sticky' },
+      { image: '/pic', imagePlacement: 'top', copyPosition: 'sticky' },
       /text style is ignored/,
     ],
     [
@@ -188,7 +188,7 @@ describe('the notices', () => {
       'Der Kartenlink „javascript:alert(1)“ ist kein Link, dem dieser Block folgt.',
     ],
     [
-      { align: 'left' },
+      { imagePlacement: 'left' },
       'Die Bildposition wird ignoriert: Es gibt kein Bild, das platziert werden könnte.',
     ],
     [
@@ -210,7 +210,7 @@ describe('the notices', () => {
   });
 
   it('are one element each, outside the root and not editable', () => {
-    const data: PromoData = { cta_primary_label: 'Los', align: 'left' };
+    const data: PromoData = { cta_primary_label: 'Los', imagePlacement: 'left' };
     const { container } = render(<PromoEdit data={data} />);
     const notices = container.querySelectorAll('.promo-notice');
     expect(notices).toHaveLength(warnings(data).length);
@@ -235,8 +235,8 @@ describe('the picture the canvas shows, ADR 0003', () => {
     // Both surfaces now agree on this node, which is what let the parity claim
     // drop its stated exception: no <picture>, and the placement snaps to
     // centred because there is nothing left to place.
-    const gone: PromoData = { title: 'Plone', align: 'left', image: '../resolveuid/gone', image_ref: '../resolveuid/gone' };
-    expect(html(gone)).toContain('<div class="promo has--align--center">');
+    const gone: PromoData = { title: 'Plone', imagePlacement: 'left', image: '../resolveuid/gone', image_ref: '../resolveuid/gone' };
+    expect(html(gone)).toContain('<div class="promo">');
     expect(html(gone)).not.toContain('promo-image');
   });
 

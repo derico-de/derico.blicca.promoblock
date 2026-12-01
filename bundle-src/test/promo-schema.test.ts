@@ -28,11 +28,14 @@ import config from '@plone/registry';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import install from '../src/index';
 import PromoSchema from '../src/promo/schema';
 import { DERIVED_KEYS } from '../src/promo/data';
 import { choicesWidgetOf, installUpstreamRegistry } from './upstream-registry';
 
-const upstream = installUpstreamRegistry(config as any);
+// The add-on's install registers the promo's own style field definitions, as
+// it does in Aurora proper; without them there is no placement to offer.
+const upstream = install(installUpstreamRegistry(config as any));
 
 type Schema = ReturnType<typeof PromoSchema>;
 
@@ -50,9 +53,9 @@ const STATES = [
   },
   {
     name: 'with the image beside the copy',
-    formData: { image: '../resolveuid/abc', align: 'right' },
+    formData: { image: '../resolveuid/abc', imagePlacement: 'right' },
   },
-  { name: 'with a placement but no image', formData: { align: 'left' } },
+  { name: 'with a placement but no image', formData: { imagePlacement: 'left' } },
 ] as const;
 
 describe('the signature', () => {
@@ -61,11 +64,11 @@ describe('the signature', () => {
     // always gets undefined. Copying that signature here would make every
     // conditional permanently false.
     expect(fieldsOf(PromoSchema({ formData: { image: '/pic' } }), 'styling')).toContain(
-      'align',
+      'imagePlacement',
     );
     expect(
       fieldsOf(PromoSchema({ data: { image: '/pic' } } as any), 'styling'),
-    ).not.toContain('align');
+    ).not.toContain('imagePlacement');
   });
 
   it('survives being called with no argument at all', () => {
@@ -84,7 +87,7 @@ describe('the fieldsets', () => {
   });
 
   it('keep Default to the copy and the image', () => {
-    expect(fieldsOf(PromoSchema({ formData: { image: '/pic', align: 'left' } }), 'default')).toEqual([
+    expect(fieldsOf(PromoSchema({ formData: { image: '/pic', imagePlacement: 'left' } }), 'default')).toEqual([
       'head_title',
       'title',
       'description',
@@ -92,31 +95,34 @@ describe('the fieldsets', () => {
     ]);
   });
 
-  it('put `align` under the block width in Styling, and only with an image', () => {
+  it('put `imagePlacement` under the block width in Styling, and only with an image', () => {
     expect(fieldsOf(PromoSchema(), 'styling')).toEqual(['blockWidth']);
     expect(fieldsOf(PromoSchema({ formData: { image: '/pic' } }), 'styling')).toEqual([
       'blockWidth',
-      'align',
+      'imagePlacement',
     ]);
   });
 
-  it('put `copy_position` after `align`, and only with the image left or right', () => {
-    for (const align of ['left', 'right']) {
-      const fields = fieldsOf(PromoSchema({ formData: { image: '/pic', align } }), 'styling');
-      expect(fields.slice(-2)).toEqual(['align', 'copy_position']);
+  it('put `copyPosition` after `imagePlacement`, and only with the image left or right', () => {
+    for (const imagePlacement of ['left', 'right']) {
+      const fields = fieldsOf(
+        PromoSchema({ formData: { image: '/pic', imagePlacement } }),
+        'styling',
+      );
+      expect(fields.slice(-2)).toEqual(['imagePlacement', 'copyPosition']);
     }
     for (const formData of [
       { image: '/pic' },
-      { image: '/pic', align: 'center' },
-      { image: '/pic', align: 'below' },
-      { align: 'left' },
+      { image: '/pic', imagePlacement: 'top' },
+      { image: '/pic', imagePlacement: 'below' },
+      { imagePlacement: 'left' },
     ]) {
-      expect(fieldsOf(PromoSchema({ formData }), 'styling')).not.toContain('copy_position');
+      expect(fieldsOf(PromoSchema({ formData }), 'styling')).not.toContain('copyPosition');
     }
   });
 
-  it('make `copy_position` the host icon row', () => {
-    expect((PromoSchema().properties as Record<string, any>).copy_position.widget).toBe('align');
+  it('make `copyPosition` the host icon row', () => {
+    expect((PromoSchema().properties as Record<string, any>).copyPosition.widget).toBe('align');
   });
 
   it('put `card_link` last in Actions, and only while both labels are empty', () => {
@@ -209,11 +215,12 @@ describe('properties', () => {
     }
   });
 
-  it('keep `align` a plain data field and `blockWidth` a style field', () => {
+  it('make the placement, the text style and `blockWidth` style fields', () => {
     const properties = PromoSchema().properties as Record<string, any>;
-    // No plugin stamps a plain data field, which is why both renderers emit
-    // `has--align--<value>` themselves.
-    expect(properties.align.styleField).toBeUndefined();
+    // The host writes each style field on the block wrapper, so neither
+    // renderer emits a modifier class for them.
+    expect(properties.imagePlacement.styleField).toBe(true);
+    expect(properties.copyPosition.styleField).toBe(true);
     expect(properties.blockWidth.styleField).toBe(true);
   });
 
@@ -266,7 +273,7 @@ describe('reference case A — the contact band (ticket 13)', () => {
     const schema = PromoSchema({ formData: band!.data });
     const offered = schema.fieldsets.flatMap((fieldset) => fieldset.fields);
     // No image, so no placement control — and the band authors none.
-    expect(offered).not.toContain('align');
+    expect(offered).not.toContain('imagePlacement');
     // Labels are typed, so the card link is withdrawn — the click rule as a
     // sidebar affordance rather than as a render-time rule.
     expect(offered).not.toContain('card_link');
@@ -319,7 +326,7 @@ describe('reference case B — the picture beside the copy (ticket 14)', () => {
     const offered = PromoSchema({ formData: promo!.data }).fieldsets.flatMap((f) => f.fields);
     // A picture is set, so the placement control appears — the field case A
     // never sees, and the one this reference case exists to exercise.
-    expect(offered).toContain('align');
+    expect(offered).toContain('imagePlacement');
     // Neither action label is typed, so the card link is offered: the click
     // rule as a sidebar affordance. This is the state case A cannot reach.
     expect(offered).toContain('card_link');

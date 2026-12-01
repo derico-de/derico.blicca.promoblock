@@ -161,7 +161,7 @@ const FULL: PromoData = {
   title: 'Erstgespräch vereinbaren',
   description: 'Ein Satz.',
   ...SERVED,
-  align: 'left',
+  imagePlacement: 'left',
   cta_primary_label: 'Termin',
   cta_primary_link: '/kontakt',
   cta_secondary_label: 'md@derico.de',
@@ -194,19 +194,16 @@ describe('the root', () => {
     expect(plain.parentElement?.className).not.toBe('promo-cardlink');
   });
 
-  it('emits has--align-- always, with the effective placement', () => {
-    for (const [data, expected] of [
-      [{}, 'center'],
-      [{ align: 'left' }, 'center'],
-      [{ ...SERVED }, 'center'],
-      [{ ...SERVED, align: 'left' }, 'left'],
-      [{ ...SERVED, align: 'right' }, 'right'],
-      [{ ...SERVED, align: 'center' }, 'center'],
-      [{ ...SERVED, align: 'below' }, 'below'],
-      [{ align: 'below' }, 'center'],
-    ] as Array<[PromoData, string]>) {
-      expect(promo(data).classList.contains(`has--align--${expected}`)).toBe(true);
-      expect([...promo(data).classList].filter((name) => name.startsWith('has--align--'))).toHaveLength(1);
+  it('emits no placement or text style class — the host writes both on its wrapper', () => {
+    for (const data of [
+      {},
+      { imagePlacement: 'left' },
+      { ...SERVED, imagePlacement: 'right', copyPosition: 'sticky' },
+      { ...SERVED, imagePlacement: 'below' },
+    ] as PromoData[]) {
+      expect(promo(data).className).toBe('promo');
+      expect(promo(data).hasAttribute('data-style-image-placement')).toBe(false);
+      expect(promo(data).hasAttribute('data-style-copy-position')).toBe(false);
     }
   });
 
@@ -225,7 +222,6 @@ describe('the elements', () => {
       element.classList.forEach((name) => emitted.add(name));
     });
     expect([...emitted].sort()).toEqual([
-      'has--align--left',
       'promo',
       'promo-actions',
       'promo-copy',
@@ -259,7 +255,7 @@ describe('the elements', () => {
     // no empty-heading hazard and no container for the sheet to space out
     // around nothing.
     const { container } = render(<PromoView data={{}} />);
-    expect(container.innerHTML).toBe('<div class="promo has--align--center"></div>');
+    expect(container.innerHTML).toBe('<div class="promo"></div>');
     for (const data of [{ title: 'x' }, { ...SERVED }, { card_link: '/x' }]) {
       const rendered = render(<PromoView data={data} />).container;
       rendered.querySelectorAll('div, p, h2, a, picture').forEach((element) => {

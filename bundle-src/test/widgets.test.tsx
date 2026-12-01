@@ -368,7 +368,7 @@ describe('promo_image', () => {
       });
       fireEvent.click(screen.getByRole('button', { name: /clear/i }));
       // `null`, not `''`: the empty value both hosts write and both halves of
-      // this block read. `filled()` in the schema then drops `align` with it.
+      // this block read. `filled()` in the schema then drops the placement with it.
       expect(onChange).toHaveBeenCalledWith(null);
     });
   });
