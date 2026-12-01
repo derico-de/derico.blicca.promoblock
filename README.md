@@ -114,6 +114,13 @@ package; the tables below use the English labels.
 | Image placement | Image on top, left, right or below, picked from an icon row. Shown only once an image is set |
 | Text style | Sticky, top, middle or bottom, picked from an icon row: where the text sits beside the image. Sticky keeps it in view while the image scrolls past. Shown only with the image left or right |
 
+Background, image placement and text style are style fields of the editor
+(`backgroundColor`, `imagePlacement` and `copyPosition` in its
+`plone.blicca.auroraeditor.block_style_fields` record). The install profile
+adds the placement and text style names; a site can remove a name from the
+record to stop offering it, and the icon row then shows only the rest. If a
+site removes all of a field's names, the sidebar stops offering that field.
+
 Rules worth knowing:
 
 - An action renders only with both a label and a link. A label without a
@@ -136,7 +143,7 @@ empty, so an empty promo is one `<div>`.
 
 ```html
 <a class="promo-cardlink" href="…">                <!-- only with an active card link -->
-  <div class="promo has--align--left">
+  <div class="promo">
     <picture class="promo-image">                  <!-- only with an image -->
       <source type="image/avif" srcset="…" sizes="…">   <!-- public page, when AVIF is available -->
       <img src="…" srcset="…" sizes="…" width="…" height="…"
@@ -155,22 +162,25 @@ empty, so an empty promo is one `<div>`.
 </a>
 ```
 
-- The root `div.promo` always carries `has--align--<value>` with the
-  placement that is actually in effect: `center` (image on top), `left`,
-  `right` or `below`, and `center` whenever there is no image, whatever was
-  stored. With `below` the picture still comes first in the markup; the
-  stylesheet moves it under the copy.
-- With the image left or right and a text style other than `middle`, the
-  root also carries `has--copy--sticky`, `has--copy--top` or
-  `has--copy--bottom`.
+- The root `div.promo` carries no modifier class. The host writes the
+  stored placement and text style on the block wrapper around this markup,
+  for example `data-style-image-placement="left"` and
+  `data-style-copy-position="sticky"`, and the stylesheet selects on them.
+- The placement applies only while the promo has a `.promo-image`. Without
+  an image, or with no or an unknown placement stored, the card stacks with
+  the image on top. With `below` the picture still comes first in the
+  markup; the stylesheet moves it under the copy.
+- The text style applies only with the image left or right. `middle` is the
+  default.
 - The public page carries the responsive attributes on the `<img>` and,
   when the host supplies AVIF, one AVIF `<source>` in front of it. The React
   renderer emits the same elements and classes with a plain `<img>`.
 - The action style is spelled as a class, `promo-cta-button` or
   `promo-cta-link`. There is no class for primary or secondary; DOM order
   tells them apart.
-- Block width and background classes are added by the host on a wrapper
-  around this markup, as for every Plone block.
+- Block width classes and the style fields' `data-style-*` attributes are
+  added by the host on a wrapper around this markup, as for every Plone
+  block.
 - The sheet sets the host's `--aurora-addon-gutter` to `0px` on that wrapper,
   so at full width the picture runs to the window's edge. The copy keeps
   `--aurora-bleed-gutter` off the edge.

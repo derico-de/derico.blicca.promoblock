@@ -17,7 +17,8 @@ divergences follow, and they are not symmetrical:
   picture and still wins rung 1, so the canvas keeps previewing a picture the
   author has just replaced. It looks fine and is wrong.
 - **A picture whose target was deleted.** The serializer emits no `image_url`,
-  so the server draws the no-image layout — no `<picture>`, `has--align--center`.
+  so the server draws the no-image layout — no `<picture>`, `has--align--center`
+  (since ADR 0005: no `<picture>`, so the stylesheet stacks the promo).
   The canvas cannot tell that from a picture picked one second ago, keeps the
   stored placement, and previews a reference that 404s. It looks broken and is
   broken.

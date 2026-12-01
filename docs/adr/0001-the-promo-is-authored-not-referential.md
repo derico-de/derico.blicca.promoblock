@@ -135,6 +135,8 @@ ships no overwrite mechanism. Reference semantics stay with Aurora's teaser.**
   dresses both surfaces. `align` is a plain data field rather than a style
   field, so no plugin emits its modifier class; both components emit it
   themselves, and that symmetry is the thing tests must hold.
+  (Superseded by ADR 0005: the placement is now the style field
+  `imagePlacement`, written on the host wrapper.)
 - **A theme cannot restyle us with ordinary CSS.** Scope proximity means the
   block wins at equal specificity, so the property list *is* the contract: an
   axis nobody thought to expose is one a theme can only reach by escalating
@@ -156,3 +158,4 @@ ships no overwrite mechanism. Reference semantics stay with Aurora's teaser.**
 - **`center` will be explained more than once.** It means image-above, and it
   is kept because it is Volto's spelling and the only value Aurora's align
   widget draws an icon for. The field description carries the explanation.
+  (Superseded by ADR 0005, which renames it to `top`.)
