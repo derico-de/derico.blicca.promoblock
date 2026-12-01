@@ -3,6 +3,7 @@
 import os
 
 import plone.app.theming
+import plone.blicca.auroraeditor
 import plone.restapi
 from plone.app.testing import FunctionalTesting
 from plone.app.testing import IntegrationTesting
@@ -24,10 +25,14 @@ class DericoBliccaPromoblockLayer(PloneSandboxLayer):
         os.environ.setdefault("zope_i18n_compile_mo_files", "true")
         self.loadZCML(package=plone.app.theming)
         self.loadZCML(package=plone.restapi)
+        self.loadZCML(package=plone.blicca.auroraeditor)
         self.loadZCML(package=derico.blicca.promoblock)
 
     def setUpPloneSite(self, portal):
         """Set up Plone site."""
+        # The editor's profile carries the `block_style_fields` record that
+        # decides which backgrounds a block wears as `data-style-*`.
+        self.applyProfile(portal, "plone.blicca.auroraeditor:default")
         self.applyProfile(portal, "derico.blicca.promoblock:default")
 
 

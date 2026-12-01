@@ -23,7 +23,7 @@ Three things only this case reaches:
    JSON → restapi serialization transforms → ``PlateRenderer``'s block anatomy
    → ``@@aurora-block-promo``. Every other Python test here calls the renderer
    directly with a hand-stamped ``data``, so the wrapper — ``block block-promo
-   has--block-width--full has--backgroundColor--dark`` and the custom
+   has--block-width--full`` with ``data-style-background-color="dark"`` and the custom
    properties that paint the band — is asserted nowhere else, and neither is
    the fact that our markup is the wrapper's only child.
 2. **The band's two links together, in one render.** They are not alike: an
@@ -160,16 +160,20 @@ class TestThePublishedBand(ReferenceCaseTestCase):
         # machinery owns them, so they are the wrapper's stamp and NOT our
         # markup. This is the assertion behind the README's "there is no
         # background property" — the band's ground arrives from the host's
-        # class and its `--aurora-block-bg-*` vocabulary, full-bleed, without
+        # `data-style-background-color` attribute and the custom properties of its definition, full-bleed, without
         # the block minting a `--promo-bg` of its own.
         wrapper = html.fromstring(self.render(band_node()))
         required_classes = {
             "block",
             "block-promo",
             "has--block-width--full",
-            "has--backgroundColor--dark",
         }
         assert required_classes <= set(wrapper.get("class", "").split())
+        assert wrapper.get("data-style-background-color") == "dark"
+        assert not any(
+            name.startswith("has--backgroundColor--")
+            for name in wrapper.get("class", "").split()
+        )
         assert wrapper.get("data-block-type") == "promo"
         assert "--block-width: 100%" in wrapper.get("style", "")
 
@@ -178,7 +182,7 @@ class TestThePublishedBand(ReferenceCaseTestCase):
         # halves are in the same string, so "outside the block's root" is
         # checkable rather than asserted by convention.
         inner = self.render(band_node()).split('<div class="promo', 1)[1]
-        for stamped in ("block-promo", "has--block-width--", "has--backgroundColor--"):
+        for stamped in ("block-promo", "has--block-width--", "data-style-background-color"):
             assert stamped not in inner
 
     def test_an_image_less_band_is_centred_whatever_was_stored(self):
