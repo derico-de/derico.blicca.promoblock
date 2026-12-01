@@ -25,9 +25,6 @@
       "button": "Button",
       "link": "Link"
     },
-    "background": {
-      "none": "None"
-    },
     "image": {
       "clear": "Clear",
       "no_widget": "No image widget is registered in this editor."

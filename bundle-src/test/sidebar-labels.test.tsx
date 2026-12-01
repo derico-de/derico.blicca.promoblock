@@ -109,24 +109,16 @@ describe('the sidebar form', () => {
     ]);
   });
 
-  it('names the host’s background field and its empty choice, not the site’s colours', () => {
+  it('names the host’s background field and leaves its choices to the editor', () => {
     withBackgrounds(() => {
-      expect(field('backgroundColor')).toMatchObject({
-        title: 'Background',
-        choices: [
-          ['none', 'None'],
-          ['grey', 'Grau'],
-        ],
-      });
+      expect(field('backgroundColor')).toEqual({ title: 'Background', styleField: true });
       editorIn('de');
-      expect(field('backgroundColor')).toMatchObject({
-        title: 'Hintergrund',
-        choices: [
-          ['none', 'Keiner'],
-          ['grey', 'Grau'],
-        ],
-      });
+      expect(field('backgroundColor')).toEqual({ title: 'Hintergrund', styleField: true });
     });
+  });
+
+  it('has no backgroundColor field where the host registers no backgrounds', () => {
+    expect(field('backgroundColor')).toBeUndefined();
   });
 });
 

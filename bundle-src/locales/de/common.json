@@ -25,9 +25,6 @@
       "button": "Schaltfläche",
       "link": "Link"
     },
-    "background": {
-      "none": "Keiner"
-    },
     "image": {
       "clear": "Entfernen",
       "no_widget": "In diesem Editor ist kein Bild-Widget registriert."
