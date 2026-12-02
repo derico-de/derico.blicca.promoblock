@@ -389,7 +389,7 @@
     },
     {
       "name": "reference-case-the-contact-band",
-      "note": "Ticket 13, reference case A: derico.de's closing call to action authored as a Promo, copied word for word off plonetheme.derico/templates/contact.pt as it renders on the running site. Evidence, never specification — it is here to exercise the image-less path whole, not to make the band the block's subject. No image, so `center`; the secondary link is a `mailto:`, which is the value path_of() would hand back with its scheme stripped; and `blockWidth`/`backgroundColor` ARE carried in the data, so the case also states that the block emits nothing for either — they belong to the host wrapper outside this markup.",
+      "note": "Ticket 13, reference case A: derico.de's closing call to action authored as a Promo, copied word for word off plonetheme.derico/templates/contact.pt as it renders on the running site. Evidence, never specification — it is here to exercise the image-less path whole, not to make the band the block's subject. No image, so `center`; the secondary link is a `mailto:`, which is the value path_of() would hand back with its scheme stripped; and `blockWidth`/`theme` ARE carried in the data, so the case also states that the block emits nothing for either — they belong to the host wrapper outside this markup.",
       "data": {
         "head_title": "",
         "title": "Erstgespräch vereinbaren",
