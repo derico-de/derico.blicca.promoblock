@@ -39,10 +39,12 @@ UPGRADE_REGISTRY = PACKAGE / "upgrades" / "1001" / "registry.xml"
 
 
 def normalized(path):
-    """The XML's structure, stripped of comments and whitespace.
+    """The structure of the XML's block add-on record, without comments or whitespace.
 
     ElementTree drops comments while parsing, so the two files' prose may
-    differ freely; only what GenericSetup acts on is compared.
+    differ freely; only what GenericSetup acts on is compared. Only the
+    ``<records>`` node is compared, because later steps add other records
+    to the default profile, such as 1004's style fields.
     """
 
     def walk(elem):
@@ -56,7 +58,8 @@ def normalized(path):
 
     # S314: the two files parsed here are this package's own committed
     # profile XML, not input.
-    return walk(ET.parse(path).getroot())  # noqa: S314
+    root = ET.parse(path).getroot()  # noqa: S314
+    return tuple(walk(records) for records in root.iter("records"))
 
 
 def hidden_profiles():

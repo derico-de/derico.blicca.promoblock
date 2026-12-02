@@ -1,0 +1,26 @@
+<configure
+    xmlns="http://namespaces.zope.org/zope"
+    xmlns:genericsetup="http://namespaces.zope.org/genericsetup"
+    i18n_domain="derico.blicca.promoblock">
+
+  <genericsetup:registerProfile
+      name="1004"
+      title="derico.blicca.promoblock: upgrade to 1004"
+      directory="1004"
+      provides="Products.GenericSetup.interfaces.EXTENSION"
+      />
+
+  <genericsetup:upgradeSteps
+      source="1003"
+      destination="1004"
+      profile="derico.blicca.promoblock:default">
+
+    <genericsetup:upgradeStep
+        title="Make the placement and text style style fields"
+        description="Add the imagePlacement and copyPosition entries to the block_style_fields record of plone.blicca.auroraeditor, and rename the stored align and copy_position of every promo to them."
+        handler=".v1004.upgrade"
+        />
+
+  </genericsetup:upgradeSteps>
+
+</configure>

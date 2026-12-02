@@ -3,6 +3,15 @@
 ## 1.0.0a12 (unreleased)
 
 
+- The image placement and the text style are style fields of the editor
+  (`imagePlacement` and `copyPosition` in its `block_style_fields` record).
+  The editor and the public page write them on the block wrapper as
+  `data-style-image-placement` and `data-style-copy-position`, and the
+  stylesheet selects on these attributes. The promo root no longer carries
+  `has--align--*` or `has--copy--*`. The placement `center` is now `top`.
+  Upgrade step 1004 adds the record entries and renames the stored `align`
+  and `copy_position` of every promo. A theme that selected on the old
+  classes must select on the wrapper attributes.
 - Read a block's background from the `data-style-background-color` attribute
   that the editor writes on the block wrapper, not from the class
   `has--backgroundColor--<id>`. Requires a `plone.blicca.auroraeditor` with

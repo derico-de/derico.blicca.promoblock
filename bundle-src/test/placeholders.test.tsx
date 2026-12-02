@@ -159,7 +159,7 @@ describe('the view', () => {
     ['in edit mode without placeholders', true],
   ])('shows an empty promo empty %s', (_name, isEditMode) => {
     expect(render(<PromoView data={{}} isEditMode={isEditMode} />).container.innerHTML).toBe(
-      '<div class="promo has--align--center"></div>',
+      '<div class="promo"></div>',
     );
   });
 });

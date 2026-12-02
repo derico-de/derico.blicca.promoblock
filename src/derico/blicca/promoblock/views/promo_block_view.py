@@ -109,22 +109,6 @@ class PromoBlockView(BaseBlockView):
         """Ticket 17 rule 3: ``.promo-copy`` is never emitted empty."""
         return bool(self.kicker or self.title or self.description or self.actions)
 
-    # -- the root ------------------------------------------------------------
-
-    @property
-    def root_class(self):
-        """``.promo``, the effective placement (always) and ``has--copy--<position>``.
-
-        The block owns its root; ``block block-promo has--block-width--<w>``
-        and any ``data-style-background-color`` are the host wrapper's stamp,
-        applied outside this markup by the Plate renderer's ``_block_attrs``.
-        """
-        css = f"promo has--align--{promo_data.effective_align(self.promo)}"
-        position = promo_data.copy_position(self.promo)
-        if position != promo_data.DEFAULT_COPY_POSITION:
-            css += f" has--copy--{position}"
-        return css
-
     # -- the click rule ------------------------------------------------------
 
     @property
@@ -166,7 +150,7 @@ class PromoBlockView(BaseBlockView):
         source = image_source(self.promo)
         if not source or not source.get("src"):
             return {"src": src, "width": None, "height": None}
-        return responsive_image(source, self.promo, promo_data.effective_align(self.promo))
+        return responsive_image(source, self.promo, promo_data.effective_placement(self.promo))
 
     # -- rendering -----------------------------------------------------------
 

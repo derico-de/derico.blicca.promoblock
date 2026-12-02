@@ -24,15 +24,16 @@ Four things only this composition reaches:
 
 1. **A stored reference becoming a real ``src``**, with the intrinsic
    ``width``/``height`` that only appear when scales resolved (ticket 09).
-2. **The placements with a picture present.** Case A is ``center`` whatever was
-   stored, because ticket 17 rule 1 reports the *effective* placement and an
-   image-less promo has none. Only a case with a picture can show ``left``,
-   ``right`` and ``center`` surviving as authored.
+2. **The placements with a picture present.** The wrapper carries the stored
+   ``imagePlacement`` as ``data-style-image-placement``, and the stylesheet
+   applies it only to a promo with a ``.promo-image`` child. Only a case with a
+   picture shows ``left``, ``right`` and ``top`` taking effect.
 3. **The whole-card click with a picture.** Case A cannot reach it at all — it
    has two actions, and the click rule hands those the clicks.
 4. **A deleted picture degrading the layout**, which is ticket 10's rule and
-   ticket 17's rule 1 composed: the ``<picture>`` goes, and the placement falls
-   back to ``center`` in the same render. The pieces are unit-tested; that they
+   ticket 17's rule 1 composed: the ``<picture>`` goes, and with it the child
+   the stylesheet's placement rules need, so the promo stacks in the same
+   render. The pieces are unit-tested; that they
    move together is not, and it is what ticket 11 flagged as the case where the
    two surfaces are most likely to diverge.
 
@@ -43,6 +44,7 @@ promo than the two anatomy suites are held to.
 
 import copy
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -94,6 +96,14 @@ FIXTURE = Path(__file__).resolve().parents[5] / "tests" / "anatomy-cases.json"
 CASE_NAME = "reference-case-image-beside-the-copy"
 
 CASES = {case["name"]: case for case in json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]}
+
+PLACEMENT_ATTR = re.compile(r'data-style-image-placement="([^"]*)"')
+
+
+def placement_of(markup):
+    """The ``data-style-image-placement`` the wrapper carries, or None."""
+    match = PLACEMENT_ATTR.search(markup)
+    return match.group(1) if match else None
 
 
 class ReferenceCaseTestCase:
@@ -184,7 +194,7 @@ class TestTheFixtureItReads(ReferenceCaseTestCase):
         # The four properties that make this reference case B and not another
         # image case: a picture, a placement, a card link, and NO action label
         # to take the click away from it.
-        assert data["align"] == "left"
+        assert data["imagePlacement"] == "left"
         assert data["image"].startswith("../resolveuid/")
         assert data["card_link"]
         assert not any(key.endswith("_label") for key in data)
@@ -240,18 +250,20 @@ class TestThePictureThroughThePipeline(ReferenceCaseTestCase):
 class TestThePlacements(ReferenceCaseTestCase):
     """The row case A cannot reach: a placement that survives as authored."""
 
-    @pytest.mark.parametrize("align", ["left", "right", "center"])
-    def test_the_stored_placement_is_the_effective_one(self, align):
-        markup = self.render(self.promo_node(align=align))
-        assert f'class="promo has--align--{align}"' in markup
-        assert markup.count("has--align--") == 1
+    @pytest.mark.parametrize("placement", ["top", "left", "right", "below"])
+    def test_the_wrapper_carries_the_stored_placement(self, placement):
+        markup = self.render(self.promo_node(imagePlacement=placement))
+        assert placement_of(markup) == placement
+        assert markup.count("data-style-image-placement") == 1
         assert '<picture class="promo-image">' in markup
 
-    def test_an_unknown_placement_falls_back_rather_than_leaking(self):
-        # A value no widget offers — a hand-edited node, or a value from a
-        # future version of the block.
-        markup = self.render(self.promo_node(align="top"))
-        assert 'class="promo has--align--center"' in markup
+    def test_an_unknown_placement_writes_no_attribute(self):
+        # A value no widget offers, from a hand-edited node or a later version
+        # of the block. The record does not define it, so the wrapper carries
+        # nothing and the stylesheet's default (top) applies.
+        markup = self.render(self.promo_node(imagePlacement="diagonal"))
+        assert placement_of(markup) is None
+        assert "diagonal" not in markup
 
 
 class TestTheWholeCardIsTheClick(ReferenceCaseTestCase):
@@ -268,7 +280,7 @@ class TestTheWholeCardIsTheClick(ReferenceCaseTestCase):
         markup = self.promo_markup(self.render(self.promo_node()))
         assert markup.startswith('<a class="promo-cardlink" ')
         assert markup.endswith("</a>")
-        assert '<div class="promo has--align--left">' in markup
+        assert '<div class="promo">' in markup
 
     def test_a_picked_card_link_resolves_beside_the_picture(self):
         # One serialization pass, two references of different kinds: the image
@@ -325,16 +337,17 @@ class TestThePictureThatWentAway(ReferenceCaseTestCase):
         node = self.promo_node()
         before = self.render(node)
         assert '<picture class="promo-image">' in before
-        assert 'class="promo has--align--left"' in before
+        assert placement_of(before) == "left"
 
         api.content.delete(obj=self.image)
 
         after = self.render(node)
         assert "promo-image" not in after
         assert "<picture" not in after
-        # Not merely "no picture": the placement falls back too, because a
-        # promo with nothing to place beside the copy has no placement.
-        assert 'class="promo has--align--center"' in after
+        # The stored placement stays on the wrapper. The stylesheet applies
+        # it only to a promo with a `.promo-image` child, so the promo stacks.
+        assert placement_of(after) == "left"
+        assert '<div class="promo">' in after
         # And the rest of the promo is untouched — a dead reference is not an
         # error, it is one fewer element.
         assert '<h2 class="promo-title">' in after
@@ -420,15 +433,15 @@ class TestTheTwoReferenceCasesTogether(ReferenceCaseTestCase):
     """Both promos on one page — which is how the live probe page is built.
 
     Not decoration: the two cases stress opposite branches of the same
-    renderer (picture/no picture, card link/actions, ``left``/``center``), and
+    renderer (picture/no picture, card link/actions, stored and missing placement), and
     a renderer holding per-request state would show it here and nowhere else.
     """
 
     def test_neither_case_leaks_into_the_other(self):
         markup = self.render(band_node(), self.promo_node())
-        assert markup.count('class="promo has--align--') == 2
-        assert markup.count("has--align--center") == 1
-        assert markup.count("has--align--left") == 1
+        assert markup.count('<div class="promo">') == 2
+        assert markup.count('data-style-image-placement="left"') == 1
+        assert markup.count("data-style-image-placement") == 1
         assert markup.count('<picture class="promo-image">') == 1
         assert markup.count("promo-cardlink") == 1
         assert markup.count("promo-cta ") == 2

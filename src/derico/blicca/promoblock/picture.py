@@ -41,10 +41,10 @@ def container_width(data):
     return CONTAINER_WIDTHS[width]
 
 
-def sizes(data, align):
+def sizes(data, placement):
     """The ``sizes`` attribute for the promo image."""
     cap = container_width(data)
-    if align not in ("left", "right"):
+    if placement not in ("left", "right"):
         return f"(min-width: {cap}px) {cap}px, 100vw" if cap else "100vw"
     half = f"calc((100vw - {GAP}) / 2)"
     rules = [f"(min-width: {SIDE_BY_SIDE_FROM}) {half}", "100vw"]
@@ -53,15 +53,15 @@ def sizes(data, align):
     return ", ".join(rules)
 
 
-def rendered_width(data, align):
+def rendered_width(data, placement):
     """The widest the image gets, in px; ``None`` when unbounded."""
     cap = container_width(data)
-    if cap is None or align not in ("left", "right"):
+    if cap is None or placement not in ("left", "right"):
         return cap
     return (cap - GAP_PX) // 2
 
 
-def variant_for(data, align, variants=None):
+def variant_for(data, placement, variants=None):
     """The smallest variant whose target scale covers the rendered width."""
     if variants is None:
         variants = get_picture_variants()
@@ -75,7 +75,7 @@ def variant_for(data, align, variants=None):
     if not candidates:
         return None
     candidates.sort()
-    needed = rendered_width(data, align)
+    needed = rendered_width(data, placement)
     if needed is not None:
         for width, name in candidates:
             if width >= needed:
@@ -83,14 +83,14 @@ def variant_for(data, align, variants=None):
     return candidates[-1][1]
 
 
-def responsive_image(source, data, align):
+def responsive_image(source, data, placement):
     """``source`` plus ``srcset``/``sizes`` from the fitting picture variant.
 
     ``source`` is ``image_source()``'s ``{src, width, height}``; it comes back
     unchanged when no variant is available.
     """
     variants = get_picture_variants()
-    name = variant_for(data, align, variants)
+    name = variant_for(data, placement, variants)
     if name is None:
         return source
     picture = Img2PictureTag().create_picture_tag(
@@ -105,5 +105,5 @@ def responsive_image(source, data, align):
         src=picture.find("img")["src"],
         srcset=", ".join(ladder["srcset"].split(",\n")),
         avif_srcset=", ".join(avif["srcset"].split(",\n")) if avif else None,
-        sizes=sizes(data, align),
+        sizes=sizes(data, placement),
     )

@@ -28,17 +28,19 @@
  *    up rather than importing either.
  *
  * INVARIANT: conditional fields only ever form a fieldset's TAIL, so hiding
- * one never moves a field before it. Styling's tail nests: `copy_position`
- * needs `align`, which needs an image. Asserted in the vitest suite, so fact
+ * one never moves a field before it. Styling's tail nests: `copyPosition`
+ * needs `imagePlacement`, which needs an image. Asserted in the vitest suite, so fact
  * 2's hazard cannot creep back.
  */
 import { getStyleFieldDefinitionsFromRegistry } from '@plone/helpers';
 import { translate } from '../i18n';
 import {
-  ALIGNMENTS,
+  COPY_POSITION_FIELD,
   COPY_POSITIONS,
-  DEFAULT_ALIGN,
   DEFAULT_COPY_POSITION,
+  DEFAULT_PLACEMENT,
+  IMAGE_PLACEMENT_FIELD,
+  PLACEMENTS,
   SIDE_BY_SIDE,
   text,
 } from './data';
@@ -98,30 +100,11 @@ function backgroundField(data: Record<string, unknown>) {
 }
 
 const PLACEMENT_ICONS = {
-  center: ImageTopIcon,
+  top: ImageTopIcon,
   left: ImageLeftIcon,
   right: ImageRightIcon,
   below: ImageBelowIcon,
 };
-
-/**
- * The host's `align` picker, the icon row the block width uses too, handed
- * the promo's four placements. Its labels are the icons' `aria-label`s.
- */
-function placementField() {
-  return {
-    title: translate('promoblock.placement.title'),
-    widget: 'align',
-    actions: [...ALIGNMENTS],
-    actionsInfoMap: Object.fromEntries(
-      ALIGNMENTS.map((value) => [
-        value,
-        [PLACEMENT_ICONS[value], translate(`promoblock.placement.${value}`)],
-      ]),
-    ),
-    default: DEFAULT_ALIGN,
-  };
-}
 
 const COPY_POSITION_ICONS = {
   sticky: CopyStickyIcon,
@@ -130,20 +113,82 @@ const COPY_POSITION_ICONS = {
   bottom: CopyBottomIcon,
 };
 
-/** The same icon row, for where the copy column sits beside the picture. */
-function copyPositionField() {
+/**
+ * The names of `known` the host defines for a style field, in `known`'s
+ * order, plus a stored one the host no longer defines, so the author sees it
+ * selected until they pick another. A name the host defines but the promo has
+ * no layout for is left out: the sheet would draw it as the default. A host
+ * that defines none of the names gets none, a stored one included: it has
+ * turned the field off.
+ */
+function offeredNames<T extends string>(
+  field: string,
+  known: readonly T[],
+  data: Record<string, unknown>,
+): T[] {
+  const defined = new Set(
+    (
+      getStyleFieldDefinitionsFromRegistry(field, {
+        data,
+        blockType: PROMO_BLOCK_TYPE,
+        fieldName: field,
+      }) as Array<{ name?: unknown }>
+    ).map((definition) => definition?.name),
+  );
+  if (!known.some((name) => defined.has(name))) return [];
+  const stored = text(data[field]);
+  return known.filter((name) => defined.has(name) || name === stored);
+}
+
+/**
+ * A style field shown as the host's `align` picker, the icon row the block
+ * width uses too. Its labels are the icons' `aria-label`s. `null` where the
+ * host defines none of the names, as the background does.
+ */
+function iconStyleField<T extends string>(
+  field: string,
+  known: readonly T[],
+  icons: Record<T, unknown>,
+  catalog: string,
+  fallback: T,
+  data: Record<string, unknown>,
+) {
+  const names = offeredNames(field, known, data);
+  if (!names.length) return null;
   return {
-    title: translate('promoblock.copy_position.title'),
+    title: translate(`${catalog}.title`),
     widget: 'align',
-    actions: [...COPY_POSITIONS],
+    actions: names,
     actionsInfoMap: Object.fromEntries(
-      COPY_POSITIONS.map((value) => [
-        value,
-        [COPY_POSITION_ICONS[value], translate(`promoblock.copy_position.${value}`)],
-      ]),
+      names.map((name) => [name, [icons[name], translate(`${catalog}.${name}`)]]),
     ),
-    default: DEFAULT_COPY_POSITION,
+    default: names.includes(fallback) ? fallback : names[0],
+    styleField: true,
   };
+}
+
+/** Where the picture sits relative to the copy. `top` means image on top. */
+export function placementField(data: Record<string, unknown> = {}) {
+  return iconStyleField(
+    IMAGE_PLACEMENT_FIELD,
+    PLACEMENTS,
+    PLACEMENT_ICONS,
+    'promoblock.placement',
+    DEFAULT_PLACEMENT,
+    data,
+  );
+}
+
+/** Where the copy column sits beside the picture. */
+export function copyPositionField(data: Record<string, unknown> = {}) {
+  return iconStyleField(
+    COPY_POSITION_FIELD,
+    COPY_POSITIONS,
+    COPY_POSITION_ICONS,
+    'promoblock.copy_position',
+    DEFAULT_COPY_POSITION,
+    data,
+  );
 }
 
 /** One action slot: a label, a link and a variant. Both variants always shown. */
@@ -185,9 +230,12 @@ export function PromoSchema({
 }: { formData?: Record<string, unknown> } = {}) {
   const hasImage = filled(formData.image);
   const besideCopy =
-    hasImage && (SIDE_BY_SIDE as readonly string[]).includes(text(formData.align));
+    hasImage &&
+    (SIDE_BY_SIDE as readonly string[]).includes(text(formData[IMAGE_PLACEMENT_FIELD]));
   const hasAnyLabel = LABEL_FIELDS.some((field) => filled(formData[field]));
   const background = backgroundField(formData);
+  const placement = placementField(formData);
+  const position = copyPositionField(formData);
 
   return {
     title: 'Promo',
@@ -223,8 +271,8 @@ export function PromoSchema({
         fields: [
           'blockWidth',
           ...(background ? [BACKGROUND_FIELD_NAME] : []),
-          ...(hasImage ? ['align'] : []),
-          ...(besideCopy ? ['copy_position'] : []),
+          ...(placement && hasImage ? [IMAGE_PLACEMENT_FIELD] : []),
+          ...(placement && position && besideCopy ? [COPY_POSITION_FIELD] : []),
         ],
       },
     ],
@@ -254,7 +302,7 @@ export function PromoSchema({
       // `url` + widget: 'image'.
       //
       // The host's own image widget picks and uploads but offers no way to
-      // UNSET what it picked in a block-settings form, which left `align` —
+      // UNSET what it picked in a block-settings form, which left the placement —
       // offered only while an image is set — stuck on too. `promo_image` wraps
       // it, keeping the upload, and adds the clear action. `id` repeats the
       // choice for editors before cmsui 1.0.0-alpha.15, where the
@@ -265,14 +313,12 @@ export function PromoSchema({
         widget: 'promo_image',
       },
 
-      // A plain data field, not a style field (mirroring Aurora's image block),
-      // so no plugin emits its modifier class — both renderers emit
-      // `has--align--<value>` themselves. `center` means image ABOVE the copy.
-      align: placementField(),
-
-      // Offered only beside the picture; a value set there survives hidden,
-      // as `align` does without an image.
-      copy_position: copyPositionField(),
+      // Style fields: the host puts the stored name on the block wrapper as
+      // `data-style-image-placement` / `data-style-copy-position`. The copy
+      // position is offered only beside the picture; a value set there
+      // survives hidden, as the placement does without an image.
+      ...(placement ? { [IMAGE_PLACEMENT_FIELD]: placement } : {}),
+      ...(placement && position ? { [COPY_POSITION_FIELD]: position } : {}),
 
       ...ctaProperties('primary'),
       ...ctaProperties('secondary'),

@@ -23,8 +23,13 @@
         `tal:omit-tag` drops this anchor whole when no card link survives the
         click rule. A stretched link overlay was rejected, because it would
         make the stylesheet load bearing for clickability, which is the one
-        thing ticket 04 hands themes power over. -->
-  <div tal:attributes="class view/root_class">
+        thing ticket 04 hands themes power over.
+
+        The root carries no modifier: the wrapper's classes, block width
+        included, and the style fields' `data-style-*` attributes (background, image
+        placement, text style) are the host wrapper's, written outside this
+        markup by the Plate renderer. -->
+  <div class="promo">
     <!--! Always `picture` + `img`, so `image_source()`'s scales or no scales
           branch is invisible to the sheet. `alt=""`: ticket 03 declared no alt
           field, so the picture is decorative. The title and description carry
@@ -68,7 +73,7 @@
             and DOM order gives `:first-child` to anyone who needs position.
             The variant is spelled `promo-cta-button` / `promo-cta-link` rather
             than as a `has` modifier, which is the shape that means plugin
-            machinery: `align` has that upstream and the variant does not. -->
+            machinery: the style fields have that upstream and the variant does not. -->
       <div class="promo-actions" tal:condition="actions">
         <a tal:repeat="action actions"
            tal:attributes="class action/css;

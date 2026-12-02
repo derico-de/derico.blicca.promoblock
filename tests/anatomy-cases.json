@@ -11,7 +11,10 @@
     "",
     "`html` is the markup INSIDE the host's block wrapper, on the PUBLIC surface.",
     "The wrapper's own `block block-promo has--block-width--<w>` stamp is the",
-    "host's and is not our output (ticket 17, 'arriving for free').",
+    "host's and is not our output (ticket 17, 'arriving for free'). So are the",
+    "style fields' `data-style-image-placement` and `data-style-copy-position`",
+    "on that wrapper: the placement cases below show a root that does not",
+    "change with them, which is the point.",
     "",
     "No whitespace between elements: the Plate editable computes",
     "`white-space: pre-wrap`, so an inter-element newline becomes a real line box.",
@@ -45,7 +48,7 @@
       "name": "empty",
       "note": "Ticket 17 rule 3: exactly one element. Containers are never emitted empty, and the canvas skeleton lives outside the root.",
       "data": {},
-      "html": "<div class=\"promo has--align--center\"></div>"
+      "html": "<div class=\"promo\"></div>"
     },
     {
       "name": "copy-only",
@@ -55,7 +58,7 @@
         "title": "Erstgespräch vereinbaren",
         "description": "Erzählen Sie uns von Ihrem Vorhaben."
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><p class=\"promo-kicker\">Kontakt</p><h2 class=\"promo-title\">Erstgespräch vereinbaren</h2><p class=\"promo-description\">Erzählen Sie uns von Ihrem Vorhaben.</p></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><p class=\"promo-kicker\">Kontakt</p><h2 class=\"promo-title\">Erstgespräch vereinbaren</h2><p class=\"promo-description\">Erzählen Sie uns von Ihrem Vorhaben.</p></div></div>"
     },
     {
       "name": "title-only",
@@ -63,7 +66,7 @@
       "data": {
         "title": "Plone"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "image-only",
@@ -73,7 +76,7 @@
         "image_ref": "../resolveuid/8f2c1a9e",
         "image_url": "/pic.jpg/@@images/image/large"
       },
-      "html": "<div class=\"promo has--align--center\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture></div>"
     },
     {
       "name": "image-with-scales",
@@ -101,24 +104,24 @@
           ]
         }
       },
-      "html": "<div class=\"promo has--align--center\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture></div>"
     },
     {
       "name": "image-left",
-      "note": "Reference case B's shape: `left` placement with an image, one action.",
+      "note": "Reference case B's shape: `left` placement with an image, one action. The placement is on the wrapper, so the root is the plain `.promo`.",
       "data": {
         "image": "../resolveuid/8f2c1a9e",
         "image_ref": "../resolveuid/8f2c1a9e",
         "image_url": "/pic.jpg/@@images/image/large",
         "head_title": "Open Source",
         "title": "Plone für langlebige Anwendungen",
-        "align": "left",
+        "imagePlacement": "left",
         "cta_primary_label": "Mehr erfahren",
         "cta_primary_link": "/leistungen/plone",
         "cta_primary_variant": "button",
         "cta_secondary_variant": "button"
       },
-      "html": "<div class=\"promo has--align--left\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><p class=\"promo-kicker\">Open Source</p><h2 class=\"promo-title\">Plone für langlebige Anwendungen</h2><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/leistungen/plone\">Mehr erfahren</a></div></div></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><p class=\"promo-kicker\">Open Source</p><h2 class=\"promo-title\">Plone für langlebige Anwendungen</h2><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/leistungen/plone\">Mehr erfahren</a></div></div></div>"
     },
     {
       "name": "image-below",
@@ -129,26 +132,26 @@
         "image_url": "/pic.jpg/@@images/image/large",
         "head_title": "Open Source",
         "title": "Plone für langlebige Anwendungen",
-        "align": "below",
+        "imagePlacement": "below",
         "cta_primary_label": "Mehr erfahren",
         "cta_primary_link": "/leistungen/plone",
         "cta_primary_variant": "button",
         "cta_secondary_variant": "button"
       },
-      "html": "<div class=\"promo has--align--below\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><p class=\"promo-kicker\">Open Source</p><h2 class=\"promo-title\">Plone für langlebige Anwendungen</h2><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/leistungen/plone\">Mehr erfahren</a></div></div></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><p class=\"promo-kicker\">Open Source</p><h2 class=\"promo-title\">Plone für langlebige Anwendungen</h2><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/leistungen/plone\">Mehr erfahren</a></div></div></div>"
     },
     {
       "name": "image-right-copy-sticky",
-      "note": "Text style sticky, beside the picture: `has--copy--sticky` joins the root's classes and the sheet pins `.promo-copy`.",
+      "note": "Text style sticky, beside the picture: the host writes `data-style-copy-position=\"sticky\"` on the wrapper and the sheet pins `.promo-copy`.",
       "data": {
         "image": "../resolveuid/8f2c1a9e",
         "image_ref": "../resolveuid/8f2c1a9e",
         "image_url": "/pic.jpg/@@images/image/large",
         "title": "Plone für langlebige Anwendungen",
-        "align": "right",
-        "copy_position": "sticky"
+        "imagePlacement": "right",
+        "copyPosition": "sticky"
       },
-      "html": "<div class=\"promo has--align--right has--copy--sticky\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone für langlebige Anwendungen</h2></div></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone für langlebige Anwendungen</h2></div></div>"
     },
     {
       "name": "image-left-copy-top",
@@ -158,10 +161,10 @@
         "image_ref": "../resolveuid/8f2c1a9e",
         "image_url": "/pic.jpg/@@images/image/large",
         "title": "Plone",
-        "align": "left",
-        "copy_position": "top"
+        "imagePlacement": "left",
+        "copyPosition": "top"
       },
-      "html": "<div class=\"promo has--align--left has--copy--top\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "image-left-copy-bottom",
@@ -171,56 +174,56 @@
         "image_ref": "../resolveuid/8f2c1a9e",
         "image_url": "/pic.jpg/@@images/image/large",
         "title": "Plone",
-        "align": "left",
-        "copy_position": "bottom"
+        "imagePlacement": "left",
+        "copyPosition": "bottom"
       },
-      "html": "<div class=\"promo has--align--left has--copy--bottom\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "image-right-copy-middle",
-      "note": "Text style middle is the default look and emits no class.",
+      "note": "Text style middle is the default look; the sheet needs no rule for it.",
       "data": {
         "image": "../resolveuid/8f2c1a9e",
         "image_ref": "../resolveuid/8f2c1a9e",
         "image_url": "/pic.jpg/@@images/image/large",
         "title": "Plone",
-        "align": "right",
-        "copy_position": "middle"
+        "imagePlacement": "right",
+        "copyPosition": "middle"
       },
-      "html": "<div class=\"promo has--align--right\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "copy-position-orphaned",
-      "note": "`copy_position` stored, placement later switched to on top. The text style needs a column beside the picture; the stored value survives untouched.",
+      "note": "`copyPosition` stored, placement later switched to on top. The text style needs a column beside the picture, so the sheet ignores it; the stored value survives untouched.",
       "data": {
         "image": "../resolveuid/8f2c1a9e",
         "image_ref": "../resolveuid/8f2c1a9e",
         "image_url": "/pic.jpg/@@images/image/large",
         "title": "Plone",
-        "align": "center",
-        "copy_position": "sticky"
+        "imagePlacement": "top",
+        "copyPosition": "sticky"
       },
-      "html": "<div class=\"promo has--align--center\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
-      "name": "align-orphaned",
-      "note": "Ticket 17 rule 1 / Q8 row 7: `left` stored, image later cleared. The modifier carries the EFFECTIVE placement, so it reads `center`; the stored value survives untouched.",
+      "name": "placement-orphaned",
+      "note": "Ticket 17 rule 1 / Q8 row 7: `left` stored, image later cleared. The sheet places only a promo with a picture, so it stacks as `top`; the stored value survives untouched.",
       "data": {
         "title": "Plone",
-        "align": "left"
+        "imagePlacement": "left"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
-      "name": "align-unknown",
-      "note": "A placement the widget cannot produce falls back, rather than emitting a class no sheet dresses.",
+      "name": "placement-unknown",
+      "note": "A placement the widget cannot produce changes nothing in the markup, and no sheet rule matches it, so it draws as `top`.",
       "data": {
         "image": "../resolveuid/8f2c1a9e",
         "image_ref": "../resolveuid/8f2c1a9e",
         "image_url": "/pic.jpg/@@images/image/large",
-        "align": "top"
+        "imagePlacement": "diagonal"
       },
-      "html": "<div class=\"promo has--align--center\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture></div>"
     },
     {
       "name": "actions-both-variants",
@@ -234,7 +237,7 @@
         "cta_secondary_link": "mailto:md@derico.de",
         "cta_secondary_variant": "link"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Erstgespräch vereinbaren</h2><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/kontakt\">Termin vereinbaren</a><a class=\"promo-cta promo-cta-link\" href=\"mailto:md@derico.de\">md@derico.de</a></div></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Erstgespräch vereinbaren</h2><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/kontakt\">Termin vereinbaren</a><a class=\"promo-cta promo-cta-link\" href=\"mailto:md@derico.de\">md@derico.de</a></div></div></div>"
     },
     {
       "name": "secondary-action-alone",
@@ -244,7 +247,7 @@
         "cta_secondary_link": "mailto:md@derico.de",
         "cta_secondary_variant": "link"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-link\" href=\"mailto:md@derico.de\">md@derico.de</a></div></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-link\" href=\"mailto:md@derico.de\">md@derico.de</a></div></div></div>"
     },
     {
       "name": "variant-absent",
@@ -253,7 +256,7 @@
         "cta_primary_label": "Los",
         "cta_primary_link": "/x"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/x\">Los</a></div></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/x\">Los</a></div></div></div>"
     },
     {
       "name": "variant-unknown",
@@ -263,7 +266,7 @@
         "cta_primary_link": "/x",
         "cta_primary_variant": "ghost"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/x\">Los</a></div></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/x\">Los</a></div></div></div>"
     },
     {
       "name": "action-label-without-link",
@@ -272,7 +275,7 @@
         "title": "Plone",
         "cta_primary_label": "Los"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "action-link-without-label",
@@ -281,7 +284,7 @@
         "title": "Plone",
         "cta_primary_link": "/x"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "action-link-fails-screen",
@@ -291,7 +294,7 @@
         "cta_primary_label": "Los",
         "cta_primary_link": "javascript:alert(1)"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "card-link",
@@ -300,7 +303,7 @@
         "title": "Plone",
         "card_link": "/leistungen"
       },
-      "html": "<a class=\"promo-cardlink\" href=\"/leistungen\"><div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div></a>"
+      "html": "<a class=\"promo-cardlink\" href=\"/leistungen\"><div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div></a>"
     },
     {
       "name": "card-link-on-an-empty-promo",
@@ -308,7 +311,7 @@
       "data": {
         "card_link": "/leistungen"
       },
-      "html": "<a class=\"promo-cardlink\" href=\"/leistungen\"><div class=\"promo has--align--center\"></div></a>"
+      "html": "<a class=\"promo-cardlink\" href=\"/leistungen\"><div class=\"promo\"></div></a>"
     },
     {
       "name": "card-link-orphaned-by-a-label",
@@ -319,7 +322,7 @@
         "cta_primary_label": "Los",
         "cta_primary_link": "/x"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/x\">Los</a></div></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/x\">Los</a></div></div></div>"
     },
     {
       "name": "card-link-orphaned-by-a-label-that-renders-nothing",
@@ -329,7 +332,7 @@
         "card_link": "/leistungen",
         "cta_primary_label": "Los"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "card-link-fails-screen",
@@ -338,7 +341,7 @@
         "title": "Plone",
         "card_link": "data:text/html,<script>"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "image-external-url",
@@ -348,7 +351,7 @@
         "image_ref": "https://plone.org/logo.png",
         "image_url": "https://plone.org/logo.png"
       },
-      "html": "<div class=\"promo has--align--center\"><picture class=\"promo-image\"><img src=\"https://plone.org/logo.png\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"https://plone.org/logo.png\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture></div>"
     },
     {
       "name": "image-value-is-not-a-picture",
@@ -359,7 +362,7 @@
         "image_ref": "javascript:alert(1)",
         "image_url": "javascript:alert(1)"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "image-dangling-reference",
@@ -369,7 +372,7 @@
         "image": "../resolveuid/gone",
         "image_ref": "../resolveuid/gone"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
     },
     {
       "name": "image-just-picked",
@@ -378,10 +381,10 @@
         "title": "Plone",
         "image": "../resolveuid/8f2c1a9e"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>",
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>",
       "reactOnly": {
         "why": "No server has run behind this node — no `image_ref`, so nothing to trust and nothing to disbelieve — and imageSrc takes rung 2 and previews the raw reference. The optimistic case, and the common one.",
-        "html": "<div class=\"promo has--align--center\"><picture class=\"promo-image\"><img src=\"../resolveuid/8f2c1a9e/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
+        "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"../resolveuid/8f2c1a9e/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><h2 class=\"promo-title\">Plone</h2></div></div>"
       }
     },
     {
@@ -400,7 +403,7 @@
         "blockWidth": "full",
         "backgroundColor": "dark"
       },
-      "html": "<div class=\"promo has--align--center\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Erstgespräch vereinbaren</h2><p class=\"promo-description\">Sie schildern die Aufgabe. Wir klären gemeinsam, welcher nächste Schritt sinnvoll ist.</p><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/contact\">Kontakt</a><a class=\"promo-cta promo-cta-link\" href=\"mailto:md@derico.de\">E-Mail schreiben</a></div></div></div>"
+      "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Erstgespräch vereinbaren</h2><p class=\"promo-description\">Sie schildern die Aufgabe. Wir klären gemeinsam, welcher nächste Schritt sinnvoll ist.</p><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/contact\">Kontakt</a><a class=\"promo-cta promo-cta-link\" href=\"mailto:md@derico.de\">E-Mail schreiben</a></div></div></div>"
     },
     {
       "name": "reference-case-image-beside-the-copy",
@@ -412,13 +415,13 @@
         "image": "../resolveuid/8f2c1a9e",
         "image_ref": "../resolveuid/8f2c1a9e",
         "image_url": "/pic.jpg/@@images/image/large",
-        "align": "left",
+        "imagePlacement": "left",
         "card_link": "/leistungen/plone",
         "cta_primary_variant": "button",
         "cta_secondary_variant": "link",
         "blockWidth": "default"
       },
-      "html": "<a class=\"promo-cardlink\" href=\"/leistungen/plone\"><div class=\"promo has--align--left\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><p class=\"promo-kicker\">Open Source</p><h2 class=\"promo-title\">Plone für langlebige Anwendungen</h2><p class=\"promo-description\">Ein CMS, das seit über zwanzig Jahren migrierbar bleibt.</p></div></div></a>"
+      "html": "<a class=\"promo-cardlink\" href=\"/leistungen/plone\"><div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture><div class=\"promo-copy\"><p class=\"promo-kicker\">Open Source</p><h2 class=\"promo-title\">Plone für langlebige Anwendungen</h2><p class=\"promo-description\">Ein CMS, das seit über zwanzig Jahren migrierbar bleibt.</p></div></div></a>"
     }
   ]
 }

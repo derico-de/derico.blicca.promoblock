@@ -32,6 +32,25 @@ describe('install()', () => {
     install(upstream);
     expect(upstream.blocks.blocksConfig.promo).toBe(PromoBlockInfo);
   });
+
+  it('defines the two style fields where the host defines none, as Aurora does not', () => {
+    install(upstream);
+    const names = (field: string) =>
+      getStyleFieldDefinitionsFromRegistry(field, { data: {}, fieldName: field, blockType: 'promo' }).map(
+        (definition: any) => definition.name,
+      );
+    expect(names('imagePlacement')).toEqual(['top', 'left', 'right', 'below']);
+    expect(names('copyPosition')).toEqual(['sticky', 'top', 'middle', 'bottom']);
+  });
+
+  it('leaves a host’s own definitions alone, as Blicca’s record registers them first', () => {
+    const hosts = () => [{ name: 'left', label: 'Links' }];
+    upstream.registerUtility({ type: 'styleFieldDefinition', name: 'imagePlacement', method: hosts });
+    install(upstream);
+    expect(upstream.getUtility({ type: 'styleFieldDefinition', name: 'imagePlacement' }).method).toBe(
+      hosts,
+    );
+  });
 });
 
 describe('the blocksConfig entry', () => {

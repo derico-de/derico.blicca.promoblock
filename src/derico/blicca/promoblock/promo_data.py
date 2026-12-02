@@ -32,18 +32,27 @@ CTA_SLOTS = ("primary", "secondary")
 #: Ticket 03 Q5: a variant that was never stored renders as a button.
 DEFAULT_VARIANT = "button"
 
+#: The image placement's style field. The host writes its stored name on the
+#: block wrapper as ``data-style-image-placement``.
+IMAGE_PLACEMENT_FIELD = "imagePlacement"
+
 #: Ticket 03 Q5 / ticket 17 rule 1: no usable placement means "above the copy".
-DEFAULT_ALIGN = "center"
+DEFAULT_PLACEMENT = "top"
 
 #: What the placement picker can produce, in its order; anything else is not a
-#: placement. ``center`` is "image on top", the stored spelling since 1.0.0a1.
-ALIGNMENTS = ("center", "left", "right", "below")
+#: placement. Stored as ``align`` with ``center`` for "image on top" until
+#: upgrade step 1004 renamed both.
+PLACEMENTS = ("top", "left", "right", "below")
 
 #: The placements that put the copy in a column beside the picture.
 SIDE_BY_SIDE = ("left", "right")
 
+#: The text style's style field, written as ``data-style-copy-position``.
+#: Stored as ``copy_position`` until upgrade step 1004.
+COPY_POSITION_FIELD = "copyPosition"
+
 #: Where the copy column sits beside the picture, in the picker's order.
-#: ``middle`` is the default and emits no class.
+#: ``middle`` is the default and needs no rule in the sheet.
 COPY_POSITIONS = ("sticky", "top", "middle", "bottom")
 DEFAULT_COPY_POSITION = "middle"
 
@@ -179,22 +188,15 @@ def has_image(data):
     return image_url(data) != ""
 
 
-def effective_align(data):
-    """The class modifier's value — the **effective** placement.
+def effective_placement(data):
+    """The **effective** placement, which sizes the picture.
 
-    Never the stored one (ticket 17 rule 1). Emitted always, so an image-less
-    promo carries ``has--align--center`` and the sheet has one selector family
-    rather than two, and no image-presence class is needed anywhere.
+    Never the stored one (ticket 17 rule 1): an image-less promo, or one whose
+    stored name the picker cannot produce, is ``top``. The sheet reaches the
+    same answer from the wrapper's ``data-style-image-placement`` and
+    ``:has(> .promo-image)``, so no markup carries this value.
     """
     if not has_image(data):
-        return DEFAULT_ALIGN
-    stored = text((data or {}).get("align"))
-    return stored if stored in ALIGNMENTS else DEFAULT_ALIGN
-
-
-def copy_position(data):
-    """The copy column's effective position; ``middle`` unless beside the picture."""
-    stored = text((data or {}).get("copy_position"))
-    if effective_align(data) not in SIDE_BY_SIDE or stored not in COPY_POSITIONS:
-        return DEFAULT_COPY_POSITION
-    return stored
+        return DEFAULT_PLACEMENT
+    stored = text((data or {}).get(IMAGE_PLACEMENT_FIELD))
+    return stored if stored in PLACEMENTS else DEFAULT_PLACEMENT

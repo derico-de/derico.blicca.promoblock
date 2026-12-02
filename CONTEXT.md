@@ -59,21 +59,23 @@ _Avoid_: style, theme, button style (it names the whole axis after one of its
 two values).
 
 **Image placement**:
-Where the picture sits relative to the copy: `center`, `left`, `right` or
-`below`. `center` means **image on top of the copy**, the block stacking rather
-than sitting in a row — Volto's teaser spelling, kept as the stored value.
-`below` stacks the other way round. The sidebar shows the four as the promo's
-own icons in Aurora's align widget. Meaningless without an image, and not
-offered then.
-_Avoid_: top (the stored value is `center`; "on top" is only its label),
-alignment (that reads as text alignment), float.
+Where the picture sits relative to the copy: `top`, `left`, `right` or
+`below`, stored as `imagePlacement`. `top` means image on top of the copy, the
+block stacking rather than sitting in a row; `below` stacks the other way
+round. A style field of the editor: the host writes it on the block wrapper as
+`data-style-image-placement`. The sidebar shows the names the site defines as
+the promo's own icons in Aurora's align widget. Meaningless without an image,
+and not offered then.
+_Avoid_: center (the stored value before upgrade step 1004), alignment (that
+reads as text alignment), float.
 
 **Copy position**:
 Where the copy column sits beside the picture: `sticky`, `top`, `middle` or
-`bottom`, stored as `copy_position` and labelled "Text style". `middle` is the
+`bottom`, stored as `copyPosition` and labelled "Text style". `middle` is the
 default. `sticky` starts at the top and stays in view while a taller picture
-scrolls past. Only means something with the picture `left` or `right`;
-otherwise it is ignored and kept on disk.
+scrolls past. A style field, written on the wrapper as
+`data-style-copy-position`. Only means something with the picture `left` or
+`right`; otherwise it is ignored and kept on disk.
 _Avoid_: fixed (that is `position: fixed`), pinned, vertical alignment.
 
 **Theme seam**:

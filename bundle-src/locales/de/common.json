@@ -34,7 +34,7 @@
     },
     "placement": {
       "title": "Bildposition",
-      "center": "Bild oben",
+      "top": "Bild oben",
       "left": "Bild links",
       "right": "Bild rechts",
       "below": "Bild unten"

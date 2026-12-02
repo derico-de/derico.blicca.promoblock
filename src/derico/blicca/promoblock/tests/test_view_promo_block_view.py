@@ -156,7 +156,7 @@ class TestRegistration(PromoViewTestCase):
         dispatcher.request = self._request()
         markup = dispatcher.render_block_data({"@type": PROMO_BLOCK_TYPE, "title": "Plone"})
         assert "block-unrendered" not in markup
-        assert markup.startswith('<div class="promo ')
+        assert markup.startswith('<div class="promo">')
 
     def test_it_closes_the_wrappers_soft_lockstep_gap(self):
         # Ticket 12 installed the record with no renderer behind it, so the
@@ -221,7 +221,7 @@ class TestAnatomy(PromoViewTestCase):
             "title": "Erstgespräch vereinbaren",
             "description": "Ein Satz.",
             "image_url": "/pic.jpg/@@images/image/large",
-            "align": "left",
+            "imagePlacement": "left",
             "card_link": "/leistungen",
         })
         assert re.search(r">\s+<", full) is None
@@ -249,7 +249,7 @@ class TestTheTableRestated(PromoViewTestCase):
         "title": "Erstgespräch vereinbaren",
         "description": "Ein Satz.",
         "image_url": "/pic.jpg/@@images/image/large",
-        "align": "left",
+        "imagePlacement": "left",
         "cta_primary_label": "Termin",
         "cta_primary_link": "/kontakt",
         "cta_secondary_label": "md@derico.de",
@@ -261,13 +261,15 @@ class TestTheTableRestated(PromoViewTestCase):
         return re.findall(r'class="([^"]*)"', self.render(data))
 
     def test_the_root_is_our_own_div_never_the_host_stamp(self):
-        # `block block-promo has--block-width--<w>` and any
-        # `data-style-background-color` are stamped on the wrapper OUTSIDE this
+        # `block block-promo has--block-width--<w>` and the style fields'
+        # `data-style-*` attributes are stamped on the wrapper OUTSIDE this
         # markup, by the Plate renderer's `_block_attrs`. Emitting them here
         # would double them.
-        markup = self.render(dict(self.FULL, blockWidth="full", backgroundColor="grey"))
-        assert markup.startswith('<div class="promo has--align--left">')
-        for owned in ("block-promo", "has--block-width--", "data-style-background-color"):
+        markup = self.render(
+            dict(self.FULL, blockWidth="full", backgroundColor="grey", copyPosition="sticky")
+        )
+        assert markup.startswith('<div class="promo">')
+        for owned in ("block-promo", "has--block-width--", "data-style-"):
             assert owned not in markup
 
     def test_the_root_keeps_its_tag_and_classes_when_a_card_link_appears(self):
@@ -276,37 +278,28 @@ class TestTheTableRestated(PromoViewTestCase):
         # stylesheet hangs off.
         plain = self.render({"title": "Plone"})
         wrapped = self.render({"title": "Plone", "card_link": "/x"})
-        assert (
-            plain
-            == '<div class="promo has--align--center">'
-            + plain.split('<div class="promo has--align--center">', 1)[1]
-        )
+        assert plain.startswith('<div class="promo">')
         assert '<a class="promo-cardlink" href="/x">' in wrapped
         assert (
             wrapped.replace('<a class="promo-cardlink" href="/x">', "").replace("</a>", "") == plain
         )
 
     @pytest.mark.parametrize(
-        "data,expected",
+        "data",
         [
-            ({}, "center"),
-            ({"align": "left"}, "center"),
-            ({"image_url": "/p"}, "center"),
-            ({"image_url": "/p", "align": "left"}, "left"),
-            ({"image_url": "/p", "align": "right"}, "right"),
-            ({"image_url": "/p", "align": "center"}, "center"),
-            ({"image_url": "/p", "align": "below"}, "below"),
-            ({"image_url": "/p", "align": "top"}, "center"),
+            {},
+            {"imagePlacement": "left"},
+            {"image_url": "/p", "imagePlacement": "right", "copyPosition": "sticky"},
+            {"image_url": "/p", "imagePlacement": "below"},
         ],
     )
-    def test_has_align_is_emitted_always_with_the_effective_placement(self, data, expected):
-        markup = self.render(data)
-        assert f"has--align--{expected}" in markup
-        assert len(re.findall(r"has--align--", markup)) == 1
+    def test_the_root_carries_no_placement_or_text_style(self, data):
+        # Both are style fields: the host writes them on its wrapper, and the
+        # sheet reads them there.
+        assert self.render(data).startswith('<div class="promo">')
 
     def test_no_image_presence_class_exists(self):
-        # Rule 2: `has--align--` carrying the effective placement is what makes
-        # one unnecessary, and one selector family in the sheet rather than two.
+        # Rule 2: the sheet asks `:has(> .promo-image)` instead.
         assert self._classes({"image_url": "/p"})[0] == self._classes({})[0]
 
     def test_the_elements_are_exactly_the_twelve_classes(self):
@@ -314,7 +307,6 @@ class TestTheTableRestated(PromoViewTestCase):
         for value in self._classes(self.FULL):
             emitted.update(value.split())
         assert sorted(emitted) == [
-            "has--align--left",
             "promo",
             "promo-actions",
             "promo-copy",
@@ -346,14 +338,14 @@ class TestTheTableRestated(PromoViewTestCase):
         # Rule 3, generalized: no empty element anywhere, so there is no
         # empty-heading hazard and no container for the sheet to space out
         # around nothing.
-        assert self.render({}) == '<div class="promo has--align--center"></div>'
+        assert self.render({}) == '<div class="promo"></div>'
         for data in ({"title": "x"}, {"image_url": "/p"}, {"card_link": "/x"}):
             markup = self.render(data)
             for empty in re.finditer(r"<(div|p|h2|a)\b([^>]*)></\1>", markup):
                 # The block root is the one element allowed to stand empty:
                 # rules 3 and 4 compose, so an empty promo inside a card-link
                 # wrapper is still exactly one element.
-                assert 'class="promo has--align--' in empty.group(0), empty.group(0)
+                assert 'class="promo"' in empty.group(0), empty.group(0)
 
     def test_marks_the_picture_decorative(self):
         # Ticket 03 declared no alt field. The title and description carry the
@@ -599,7 +591,7 @@ class TestThePicture(PromoViewTestCase):
             ({"blockWidth": "narrow"}, 'sizes="(min-width: 620px) 620px, 100vw"'),
             ({"blockWidth": "full"}, 'sizes="100vw"'),
             (
-                {"blockWidth": "layout", "align": "left"},
+                {"blockWidth": "layout", "imagePlacement": "left"},
                 'sizes="(min-width: 1440px) calc((1440px - 2rem) / 2), '
                 '(min-width: 40rem) calc((100vw - 2rem) / 2), 100vw"',
             ),
@@ -646,7 +638,7 @@ class TestThePicture(PromoViewTestCase):
         # is what covers it.
         markup = self.render({"title": "Plone", "image_url": value})
         assert "promo-image" not in markup
-        assert "has--align--center" in markup
+        assert markup.startswith('<div class="promo">')
 
     def test_a_dangling_reference_draws_the_no_image_layout(self):
         # Ticket 10's signal: a reference whose target was deleted yields no

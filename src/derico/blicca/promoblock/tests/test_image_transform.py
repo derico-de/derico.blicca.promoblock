@@ -378,7 +378,7 @@ class TestRoundTrip(PromoTransformTestCase):
             "title": "Plone für langlebige Anwendungen",
             "description": "Ein CMS, das seit über zwanzig Jahren migrierbar bleibt.",
             "image": f"../resolveuid/{self.image.UID()}",
-            "align": "left",
+            "imagePlacement": "left",
             "cta_primary_label": "Mehr erfahren",
             "cta_primary_link": "/leistungen/plone",
             "cta_primary_variant": "button",
