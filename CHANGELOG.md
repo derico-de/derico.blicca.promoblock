@@ -2,6 +2,12 @@
 
 ## 1.0.0a12 (unreleased)
 
+- The block's background style field is now `theme`: the schema property, the
+  stored node key and the wrapper attribute `data-style-theme` (was
+  `backgroundColor` and `data-style-background-color`). The sidebar label
+  reads "Theme". Requires `plone.blicca.auroraeditor` with upgrade step 1014,
+  which moves the stored values of every page. A theme that selected on
+  `data-style-background-color` must select on `data-style-theme`.
 
 - The image placement and the text style are style fields of the editor
   (`imagePlacement` and `copyPosition` in its `block_style_fields` record).

@@ -49,7 +49,7 @@ frontend can use directly, see
 - **One markup, one stylesheet** for the public page, the editor canvas and
   an Aurora frontend.
 - **Themeable** through twenty `--promo-*` CSS custom properties.
-- **Block width and background colour** come from the editor's regular block
+- **Block width and theme** come from the editor's regular block
   styling controls.
 
 ## Requirements
@@ -110,12 +110,12 @@ package; the tables below use the English labels.
 | Field | What it does |
 |---|---|
 | Block width | The editor's regular width picker |
-| Background | A background colour, or None, from the editor's `block_style_fields` record. Only shown if the site offers a palette |
+| Theme | A block theme, or None, from the editor's `block_style_fields` record. Only shown if the site offers themes |
 | Image placement | Image on top, left, right or below, picked from an icon row. Shown only once an image is set |
 | Text style | Sticky, top, middle or bottom, picked from an icon row: where the text sits beside the image. Sticky keeps it in view while the image scrolls past. Shown only with the image left or right |
 
-Background, image placement and text style are style fields of the editor
-(`backgroundColor`, `imagePlacement` and `copyPosition` in its
+Theme, image placement and text style are style fields of the editor
+(`theme`, `imagePlacement` and `copyPosition` in its
 `plone.blicca.auroraeditor.block_style_fields` record). The install profile
 adds the placement and text style names; a site can remove a name from the
 record to stop offering it, and the icon row then shows only the rest. If a
@@ -296,13 +296,13 @@ Notes:
   theme set, so a theme that sets only the fill still gets a hover state.
 - A button border exists so a theme can express a ghost button.
 - There is no background or foreground property. The block's ground is the
-  host's background band, chosen with the block's own background control.
+  host's background band, chosen with the block's own theme control.
 - The block sets no focus outline and no font weight, line height or text
   transform. The host's focus style and the theme's heading styles apply
   unchanged. One visible consequence: the title has the theme's `h2` weight
   on the public page and the editor's body weight in the canvas.
 
-On the `dark` background band, Blicca forces every descendant's text colour
+On the `dark` theme band, Blicca forces every descendant's text colour
 to the band's foreground. That flattens the kicker colour, the link colour
 and the button text colour on that band. The button background still
 applies, so set `--promo-cta-bg` to a colour that works with the band's text

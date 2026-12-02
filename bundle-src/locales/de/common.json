@@ -19,7 +19,7 @@
       "card_link": "Kartenlink",
       "card_link_hint": "Macht das ganze Promo anklickbar. Wird ignoriert, solange eine Aktion eine Beschriftung hat.",
       "block_width": "Blockbreite",
-      "background": "Hintergrund"
+      "theme": "Theme"
     },
     "variant": {
       "button": "Schaltfläche",

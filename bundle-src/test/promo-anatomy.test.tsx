@@ -179,7 +179,7 @@ describe('the root', () => {
       expect(root.classList.contains(owned)).toBe(false);
     }
     expect([...root.classList].some((name) => name.startsWith('has--block-width--'))).toBe(false);
-    expect(root.hasAttribute('data-style-background-color')).toBe(false);
+    expect(root.hasAttribute('data-style-theme')).toBe(false);
   });
 
   it('keeps its tag and class list invariant when a card link appears', () => {

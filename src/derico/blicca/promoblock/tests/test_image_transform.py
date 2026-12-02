@@ -55,7 +55,7 @@ CASE_A = {
     "cta_secondary_link": "mailto:md@derico.de",
     "cta_secondary_variant": "link",
     "blockWidth": "full",
-    "backgroundColor": "tinted",
+    "theme": "tinted",
 }
 
 

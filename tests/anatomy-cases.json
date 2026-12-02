@@ -401,7 +401,7 @@
         "cta_secondary_link": "mailto:md@derico.de",
         "cta_secondary_variant": "link",
         "blockWidth": "full",
-        "backgroundColor": "dark"
+        "theme": "dark"
       },
       "html": "<div class=\"promo\"><div class=\"promo-copy\"><h2 class=\"promo-title\">Erstgespräch vereinbaren</h2><p class=\"promo-description\">Sie schildern die Aufgabe. Wir klären gemeinsam, welcher nächste Schritt sinnvoll ist.</p><div class=\"promo-actions\"><a class=\"promo-cta promo-cta-button\" href=\"/contact\">Kontakt</a><a class=\"promo-cta promo-cta-link\" href=\"mailto:md@derico.de\">E-Mail schreiben</a></div></div></div>"
     },

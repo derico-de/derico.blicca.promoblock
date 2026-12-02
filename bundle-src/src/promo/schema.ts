@@ -58,7 +58,7 @@ import {
 
 export const PROMO_BLOCK_TYPE = 'promo';
 
-const BACKGROUND_FIELD_NAME = 'backgroundColor';
+const THEME_FIELD_NAME = 'theme';
 
 /** The two action slots, in sidebar order. "primary" names appearance, not rank. */
 const CTA_SLOTS = ['primary', 'secondary'] as const;
@@ -72,7 +72,7 @@ function filled(value: unknown): boolean {
 }
 
 /**
- * Backgrounds are the host's palette, not ours. The registry is asked only
+ * Themes are the host's palette, not ours. The registry is asked only
  * to leave the control out where the host registers no definitions, so it is
  * absent in Aurora proper BY MECHANISM rather than by a flag we maintain. The
  * field is declared without choices or a default: the editor fills in "None"
@@ -81,20 +81,20 @@ function filled(value: unknown): boolean {
  * time, never from form data, so fact 2 does not touch it.
  *
  * REVISIT (ticket 03, 2026-09-02): if Aurora proper ever registers block
- * background colours upstream, this starts returning a field there too. That
+ * themes upstream, this starts returning a field there too. That
  * is intended, but it hands the block a control it was specified to render
  * without — recheck the neutral-slot default and the image-less reference
  * case then.
  */
-function backgroundField(data: Record<string, unknown>) {
-  const definitions = getStyleFieldDefinitionsFromRegistry(BACKGROUND_FIELD_NAME, {
+function themeField(data: Record<string, unknown>) {
+  const definitions = getStyleFieldDefinitionsFromRegistry(THEME_FIELD_NAME, {
     data,
     blockType: PROMO_BLOCK_TYPE,
-    fieldName: BACKGROUND_FIELD_NAME,
+    fieldName: THEME_FIELD_NAME,
   }) as unknown[];
   if (!definitions.length) return null;
   return {
-    title: translate('promoblock.field.background'),
+    title: translate('promoblock.field.theme'),
     styleField: true,
   };
 }
@@ -143,7 +143,7 @@ function offeredNames<T extends string>(
 /**
  * A style field shown as the host's `align` picker, the icon row the block
  * width uses too. Its labels are the icons' `aria-label`s. `null` where the
- * host defines none of the names, as the background does.
+ * host defines none of the names, as the theme does.
  */
 function iconStyleField<T extends string>(
   field: string,
@@ -233,7 +233,7 @@ export function PromoSchema({
     hasImage &&
     (SIDE_BY_SIDE as readonly string[]).includes(text(formData[IMAGE_PLACEMENT_FIELD]));
   const hasAnyLabel = LABEL_FIELDS.some((field) => filled(formData[field]));
-  const background = backgroundField(formData);
+  const theme = themeField(formData);
   const placement = placementField(formData);
   const position = copyPositionField(formData);
 
@@ -266,11 +266,11 @@ export function PromoSchema({
       {
         id: 'styling',
         title: translate('promoblock.fieldset.styling'),
-        // The background depends on the host, not on form data, so it stays
+        // The theme depends on the host, not on form data, so it stays
         // ahead of the form-data conditionals that form the tail.
         fields: [
           'blockWidth',
-          ...(background ? [BACKGROUND_FIELD_NAME] : []),
+          ...(theme ? [THEME_FIELD_NAME] : []),
           ...(placement && hasImage ? [IMAGE_PLACEMENT_FIELD] : []),
           ...(placement && position && besideCopy ? [COPY_POSITION_FIELD] : []),
         ],
@@ -339,7 +339,7 @@ export function PromoSchema({
         default: 'default',
         styleField: true,
       },
-      ...(background ? { [BACKGROUND_FIELD_NAME]: background } : {}),
+      ...(theme ? { [THEME_FIELD_NAME]: theme } : {}),
     },
     // Everything is authored, so everything can be left blank.
     required: [],
