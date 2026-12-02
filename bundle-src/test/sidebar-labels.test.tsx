@@ -34,7 +34,7 @@ const fieldTitles = () =>
 const field = (name: string) => (schema().properties as Record<string, any>)[name];
 
 /** A host with a palette, as Blicca is: `none` and one of the site's own. Left empty after. */
-function withBackgrounds<T>(
+function withThemes<T>(
   run: () => T,
   palette = [
     { name: 'none', label: 'None', style: {} },
@@ -43,7 +43,7 @@ function withBackgrounds<T>(
 ): T {
   upstream.registerUtility({
     type: 'styleFieldDefinition',
-    name: 'backgroundColor',
+    name: 'theme',
     method: () => palette,
   });
   try {
@@ -51,7 +51,7 @@ function withBackgrounds<T>(
   } finally {
     upstream.registerUtility({
       type: 'styleFieldDefinition',
-      name: 'backgroundColor',
+      name: 'theme',
       method: () => [],
     });
   }
@@ -109,16 +109,16 @@ describe('the sidebar form', () => {
     ]);
   });
 
-  it('names the host’s background field and leaves its choices to the editor', () => {
-    withBackgrounds(() => {
-      expect(field('backgroundColor')).toEqual({ title: 'Background', styleField: true });
+  it('names the host’s theme field and leaves its choices to the editor', () => {
+    withThemes(() => {
+      expect(field('theme')).toEqual({ title: 'Theme', styleField: true });
       editorIn('de');
-      expect(field('backgroundColor')).toEqual({ title: 'Hintergrund', styleField: true });
+      expect(field('theme')).toEqual({ title: 'Theme', styleField: true });
     });
   });
 
-  it('has no backgroundColor field where the host registers no backgrounds', () => {
-    expect(field('backgroundColor')).toBeUndefined();
+  it('has no theme field where the host registers no themes', () => {
+    expect(field('theme')).toBeUndefined();
   });
 });
 
@@ -157,7 +157,7 @@ describe('the catalog', () => {
   // schema's own `title` is the block's name, not a form word.
   it('holds a German and an English entry for every word the form shows', () => {
     editorIn('cimode');
-    const words = withBackgrounds(
+    const words = withThemes(
       () => formWords(schema()),
       [{ name: 'none', label: 'None', style: {} }],
     );

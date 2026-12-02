@@ -44,9 +44,9 @@
  * ── the one interaction we lose on purpose ──────────────────────────────
  *
  * `blocks_view.css` ships
- * `:is(.aurora-blocks-view, [data-slate-editor]) .block[data-style-background-color="dark"]
+ * `:is(.aurora-blocks-view, [data-slate-editor]) .block[data-style-theme="dark"]
  *  :where(*) { color: inherit }` at (0,3,0), and our inks are (0,2,0). On the
- * `dark` background slot the promo therefore goes monochrome. That rule is
+ * `dark` theme slot the promo therefore goes monochrome. That rule is
  * deliberate upstream — it is the one that fights the theme rather than
  * deferring to it — and we defer rather than escalate. README documents it.
  *

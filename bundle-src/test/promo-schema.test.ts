@@ -19,9 +19,9 @@
  *     property crashes the sidebar. The inverse assertion would pass while the
  *     crash shipped.
  *
- * Mounted against the UPSTREAM registry fixture, so `backgroundColor` is
+ * Mounted against the UPSTREAM registry fixture, so `theme` is
  * absent here exactly as it is in Aurora proper — which is the whole point of
- * declaring it through `backgroundField()` rather than a flag.
+ * declaring it through `themeField()` rather than a flag.
  */
 import { describe, expect, it } from 'vitest';
 import config from '@plone/registry';
@@ -144,13 +144,13 @@ describe('the fieldsets', () => {
     }
   });
 
-  it('omit backgroundColor against an upstream registry — absent by mechanism', () => {
+  it('omit theme against an upstream registry — absent by mechanism', () => {
     expect(upstream.getUtility({
       type: 'styleFieldDefinition',
-      name: 'backgroundColor',
+      name: 'theme',
     }).method).toBeUndefined();
     expect(fieldsOf(PromoSchema(), 'styling')).toEqual(['blockWidth']);
-    expect(PromoSchema().properties).not.toHaveProperty('backgroundColor');
+    expect(PromoSchema().properties).not.toHaveProperty('theme');
   });
 });
 
@@ -261,10 +261,10 @@ describe('reference case A — the contact band (ticket 13)', () => {
     const schema = PromoSchema({ formData: band!.data });
     const offered = schema.fieldsets.flatMap((fieldset) => fieldset.fields);
     for (const field of Object.keys(band!.data)) {
-      // `backgroundColor` is the exception, and it is the host's rather than
-      // the block's: the ground comes from `backgroundField()`, which returns
+      // `theme` is the exception, and it is the host's rather than
+      // the block's: the ground comes from `themeField()`, which returns
       // null where the host registers no definitions. See below.
-      if (field === 'backgroundColor') continue;
+      if (field === 'theme') continue;
       expect(offered, field).toContain(field);
     }
   });
@@ -281,14 +281,14 @@ describe('reference case A — the contact band (ticket 13)', () => {
   });
 
   it('cannot get its dark ground in Aurora proper, and that is the design', () => {
-    // The band's ground is `backgroundColor: dark` — a HOST control painting
+    // The band's ground is `theme: dark` — a HOST control painting
     // the wrapper outside this block's root, from the cross-block
     // `--aurora-block-bg-*` vocabulary. Against an upstream registry the
     // control is absent, so on native Aurora reference case A renders as the
     // same promo without a band. The block mints no `--promo-bg` to close
     // that gap; two grounds for one block is the defect.
     const offered = PromoSchema({ formData: band!.data }).fieldsets.flatMap((f) => f.fields);
-    expect(offered).not.toContain('backgroundColor');
+    expect(offered).not.toContain('theme');
   });
 });
 
@@ -359,7 +359,7 @@ describe('reference case B — the picture beside the copy (ticket 14)', () => {
     // including `blockWidth`, which is `@plone/blocks`' own style field.
     const offered = PromoSchema({ formData: promo!.data }).fieldsets.flatMap((f) => f.fields);
     expect(offered).toContain('blockWidth');
-    expect(Object.keys(promo!.data)).not.toContain('backgroundColor');
+    expect(Object.keys(promo!.data)).not.toContain('theme');
     for (const field of Object.keys(promo!.data)) {
       if (DERIVED.includes(field)) continue;
       expect(offered, `${field} is not authorable in Aurora proper`).toContain(field);

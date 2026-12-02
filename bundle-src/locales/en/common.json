@@ -19,7 +19,7 @@
       "card_link": "Card link",
       "card_link_hint": "Makes the whole promo clickable. Ignored while either action has a label.",
       "block_width": "Block width",
-      "background": "Background"
+      "theme": "Theme"
     },
     "variant": {
       "button": "Button",

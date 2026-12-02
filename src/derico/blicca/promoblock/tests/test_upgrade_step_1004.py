@@ -89,9 +89,9 @@ class TestUpgrade1004:
         assert self.registry[RECORD]["imagePlacement"][0] == {"name": "left", "label": "Links"}
 
     def test_keeps_the_other_style_fields(self):
-        before = self.registry[RECORD]["backgroundColor"]
+        before = self.registry[RECORD]["theme"]
         self.setup.upgradeProfile(PROFILE)
-        assert self.registry[RECORD]["backgroundColor"] == before
+        assert self.registry[RECORD]["theme"] == before
 
     def test_renames_the_stored_promo_keys(self):
         page = self._page(

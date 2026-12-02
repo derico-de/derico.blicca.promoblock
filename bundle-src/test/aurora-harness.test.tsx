@@ -144,7 +144,7 @@ describe('the absence of Blicca', () => {
     }
   });
 
-  it('registers no `backgroundColor` style field', () => {
+  it('registers no `theme` style field', () => {
     for (const name of BLICCA_ONLY_REGISTRATIONS.styleFieldDefinitions) {
       expect(
         aurora.getUtility({ type: 'styleFieldDefinition', name }).method,
@@ -220,8 +220,8 @@ describe('every promo field resolves to the widget it was designed for', () => {
     });
   }
 
-  it('offers no backgroundColor field at all in Aurora', () => {
-    // Absent BY MECHANISM, not by a flag: `backgroundField()` returns null
+  it('offers no theme field at all in Aurora', () => {
+    // Absent BY MECHANISM, not by a flag: `themeField()` returns null
     // where the host registers no style-field definition. This is the schema
     // half of the absence asserted above.
     const styling = PromoSchema({ formData: {} }).fieldsets.find(

@@ -23,7 +23,7 @@ Three things only this case reaches:
    JSON → restapi serialization transforms → ``PlateRenderer``'s block anatomy
    → ``@@aurora-block-promo``. Every other Python test here calls the renderer
    directly with a hand-stamped ``data``, so the wrapper — ``block block-promo
-   has--block-width--full`` with ``data-style-background-color="dark"`` and the custom
+   has--block-width--full`` with ``data-style-theme="dark"`` and the custom
    properties that paint the band — is asserted nowhere else, and neither is
    the fact that our markup is the wrapper's only child.
 2. **The band's two links together, in one render.** They are not alike: an
@@ -135,7 +135,7 @@ class TestTheFixtureItReads(ReferenceCaseTestCase):
         data = CASES[CASE_NAME]["data"]
         assert data["cta_secondary_link"] == "mailto:md@derico.de"
         assert data["blockWidth"] == "full"
-        assert data["backgroundColor"] == "dark"
+        assert data["theme"] == "dark"
         assert "image" not in data and "image_url" not in data
 
 
@@ -156,11 +156,11 @@ class TestThePublishedBand(ReferenceCaseTestCase):
         assert prefix.endswith(">")
 
     def test_the_wrapper_carries_the_width_and_the_ground(self):
-        # `blockWidth` and `backgroundColor` are style fields: the plugin
+        # `blockWidth` and `theme` are style fields: the plugin
         # machinery owns them, so they are the wrapper's stamp and NOT our
         # markup. This is the assertion behind the README's "there is no
         # background property" — the band's ground arrives from the host's
-        # `data-style-background-color` attribute and the custom properties of its definition, full-bleed, without
+        # `data-style-theme` attribute and the custom properties of its definition, full-bleed, without
         # the block minting a `--promo-bg` of its own.
         wrapper = html.fromstring(self.render(band_node()))
         required_classes = {
@@ -169,7 +169,7 @@ class TestThePublishedBand(ReferenceCaseTestCase):
             "has--block-width--full",
         }
         assert required_classes <= set(wrapper.get("class", "").split())
-        assert wrapper.get("data-style-background-color") == "dark"
+        assert wrapper.get("data-style-theme") == "dark"
         assert not any(
             name.startswith("has--backgroundColor--")
             for name in wrapper.get("class", "").split()
@@ -182,7 +182,7 @@ class TestThePublishedBand(ReferenceCaseTestCase):
         # halves are in the same string, so "outside the block's root" is
         # checkable rather than asserted by convention.
         inner = self.render(band_node()).split('<div class="promo', 1)[1]
-        for stamped in ("block-promo", "has--block-width--", "data-style-background-color"):
+        for stamped in ("block-promo", "has--block-width--", "data-style-theme"):
             assert stamped not in inner
 
     def test_an_image_less_band_is_centred_whatever_was_stored(self):

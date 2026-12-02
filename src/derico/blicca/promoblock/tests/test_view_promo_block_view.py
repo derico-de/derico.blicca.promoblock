@@ -266,7 +266,7 @@ class TestTheTableRestated(PromoViewTestCase):
         # markup, by the Plate renderer's `_block_attrs`. Emitting them here
         # would double them.
         markup = self.render(
-            dict(self.FULL, blockWidth="full", backgroundColor="grey", copyPosition="sticky")
+            dict(self.FULL, blockWidth="full", theme="grey", copyPosition="sticky")
         )
         assert markup.startswith('<div class="promo">')
         for owned in ("block-promo", "has--block-width--", "data-style-"):
