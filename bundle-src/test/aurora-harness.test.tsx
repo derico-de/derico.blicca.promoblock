@@ -495,8 +495,19 @@ describe('bundle hygiene', () => {
         probe.widgets[key] = { ...(probe.widgets[key] ?? {}), ...definition };
       },
       getWidget: () => undefined,
+      // Aurora's registry keys utilities by type and name, and answers an
+      // unregistered one with `{}`.
+      utilities: {},
+      registerUtility: ({ type, name, method }: any) => {
+        probe.utilities[`${type}/${name}`] = { method };
+      },
+      getUtility: ({ type, name }: any) => probe.utilities[`${type}/${name}`] ?? {},
     };
     expect(built.default(probe)).toBe(probe);
     expect(probe.blocks.blocksConfig.promo?.id).toBe('promo');
+    expect(Object.keys(probe.utilities).sort()).toEqual([
+      'styleFieldDefinition/copyPosition',
+      'styleFieldDefinition/imagePlacement',
+    ]);
   });
 });
