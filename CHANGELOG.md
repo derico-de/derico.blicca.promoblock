@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0a13 (unreleased)
+
+
+- Nothing changed yet.
+
+
 ## 1.0.0a12 (2026-12-03)
 
 - The block's background style field is now `theme`: the schema property, the
