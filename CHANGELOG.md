@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0a12 (unreleased)
+## 1.0.0a12 (2026-12-03)
 
 - The block's background style field is now `theme`: the schema property, the
   stored node key and the wrapper attribute `data-style-theme` (was
