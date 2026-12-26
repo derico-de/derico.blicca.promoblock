@@ -99,6 +99,17 @@ function imageSrc(data) {
   if (root && stored.startsWith(`${root}/`)) return scaled;
   return stored;
 }
+function imageDimensions(data) {
+  const { image_scales: scales, image_field: field } = data;
+  if (!derivedAreCurrent(data) || typeof field !== "string") return;
+  if (!scales || typeof scales !== "object") return;
+  const entries = scales[field];
+  if (!Array.isArray(entries) || !entries[0]) return;
+  const { width, height } = entries[0];
+  if (Number.isInteger(width) && width > 0 && Number.isInteger(height) && height > 0) {
+    return { width, height };
+  }
+}
 function hasImage(data) {
   return imageSrc(data) !== "";
 }
@@ -202,7 +213,7 @@ function PromoView({ data = {}, isEditMode, placeholders }) {
   const cta = shownActions(data, card, placeholders);
   const copy = kicker.words || title.words || description.words || cta.length > 0;
   const promo = /* @__PURE__ */ jsxs("div", { className: "promo", children: [
-    image ? /* @__PURE__ */ jsx("picture", { className: "promo-image", children: /* @__PURE__ */ jsx("img", { src: image, alt: "", decoding: "async", loading: "lazy" }) }) : null,
+    image ? /* @__PURE__ */ jsx("picture", { className: "promo-image", children: /* @__PURE__ */ jsx("img", { src: image, alt: "", decoding: "async", loading: "lazy", ...imageDimensions(data) }) }) : null,
     copy ? /* @__PURE__ */ jsxs("div", { className: "promo-copy", children: [
       kicker.words ? /* @__PURE__ */ jsx("p", { className: `promo-kicker${kicker.modifier}`, children: kicker.words }) : null,
       title.words ? /* @__PURE__ */ jsx("h2", { className: `promo-title${title.modifier}`, children: title.words }) : null,
