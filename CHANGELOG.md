@@ -3,7 +3,11 @@
 ## 1.0.0a13 (unreleased)
 
 
-- Nothing changed yet.
+- Promo images reserve their space before loading on the page and in the
+  editor when dimensions are available. The `--promo-image-ratio` fallback
+  changes from `auto` to `revert-layer`; explicit crops still work.
+- Browsers can use the rendered promo width to select an image scale, even
+  when the promo stacks in a narrow column or the theme changes its layout.
 
 
 ## 1.0.0a12 (2026-12-03)

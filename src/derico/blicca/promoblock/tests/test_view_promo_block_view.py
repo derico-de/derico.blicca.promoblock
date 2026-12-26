@@ -57,8 +57,7 @@ CASES = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
 #: the strict comparison and someone has to consciously exempt it.
 ATTRIBUTE_EXEMPT = {
     "image-with-scales": (
-        "The server adds the picture variant's srcset, a blockWidth-derived "
-        "sizes and the intrinsic width/height; the fixture's src is the "
+        "The server adds the picture variant's srcset and sizes; the fixture's src is the "
         "editor's preview scale, which is that surface's own rule."
     ),
 }
@@ -579,7 +578,7 @@ class TestThePicture(PromoViewTestCase):
             assert "/pic.jpg/@@images/image/larger.avif 1000w" in source.group(0)
             assert "/pic.jpg/@@images/image/preview.avif 400w" in source.group(0)
             assert "/pic.jpg/@@images/image/huge.avif 1600w" in source.group(0)
-            assert 'sizes="(min-width: 940px) 940px, 100vw"' in source.group(0)
+            assert 'sizes="auto, (min-width: 940px) 940px, 100vw"' in source.group(0)
         else:
             assert source is None
         assert 'src="/pic.jpg/@@images/image/larger"' in markup
@@ -587,18 +586,24 @@ class TestThePicture(PromoViewTestCase):
     @pytest.mark.parametrize(
         "extra, expected",
         [
-            ({}, 'sizes="(min-width: 940px) 940px, 100vw"'),
-            ({"blockWidth": "narrow"}, 'sizes="(min-width: 620px) 620px, 100vw"'),
-            ({"blockWidth": "full"}, 'sizes="100vw"'),
+            ({}, 'sizes="auto, (min-width: 940px) 940px, 100vw"'),
+            ({"blockWidth": "narrow"}, 'sizes="auto, (min-width: 620px) 620px, 100vw"'),
+            ({"blockWidth": "full"}, 'sizes="auto, 100vw"'),
             (
                 {"blockWidth": "layout", "imagePlacement": "left"},
-                'sizes="(min-width: 1440px) calc((1440px - 2rem) / 2), '
+                'sizes="auto, (min-width: 1440px) calc((1440px - 2rem) / 2), '
                 '(min-width: 40rem) calc((100vw - 2rem) / 2), 100vw"',
             ),
         ],
     )
     def test_sizes_follow_the_block_width_and_placement(self, extra, expected):
-        assert expected in self._scaled(**extra)
+        markup = self._scaled(**extra)
+        assert markup.count(expected) == markup.count("srcset=") > 0
+
+    def test_incomplete_dimensions_keep_the_explicit_sizes(self):
+        entry = dict(self.SCALES["image"][0], height=None)
+        markup = self._scaled(image_scales={"image": [entry]})
+        assert 'sizes="(min-width: 940px) 940px, 100vw"' in markup
 
     def test_without_scales_the_picture_is_still_emitted(self):
         # image_source() answering None means "no scale-derived ladder", not

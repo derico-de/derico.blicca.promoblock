@@ -104,7 +104,7 @@
           ]
         }
       },
-      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\"></picture></div>"
+      "html": "<div class=\"promo\"><picture class=\"promo-image\"><img src=\"/pic.jpg/@@images/image/large\" alt=\"\" decoding=\"async\" loading=\"lazy\" width=\"1200\" height=\"800\"></picture></div>"
     },
     {
       "name": "image-left",

@@ -265,6 +265,21 @@ describe('the elements', () => {
     }
   });
 
+  it('reserves the serialized image size, but never for its replacement', () => {
+    const data = {
+      ...SERVED,
+      image_field: 'lead',
+      image_scales: { lead: [{ width: 1152, height: 1000 }] },
+    };
+    const { container, rerender } = render(<PromoView data={data} />);
+    const image = () => container.querySelector('img')!;
+    expect(image().getAttribute('width')).toBe('1152');
+    expect(image().getAttribute('height')).toBe('1000');
+    rerender(<PromoView data={{ ...data, image: '/replacement' }} />);
+    expect(image().hasAttribute('width')).toBe(false);
+    expect(image().hasAttribute('height')).toBe(false);
+  });
+
   it('mark the picture decorative — ticket 03 declared no alt field', () => {
     // The title and description carry the meaning; an alt invented from the
     // title would be read twice.

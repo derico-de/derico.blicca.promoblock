@@ -42,7 +42,7 @@ def container_width(data):
 
 
 def sizes(data, placement):
-    """The ``sizes`` attribute for the promo image."""
+    """Fallback slot width for browsers without automatic sizing."""
     cap = container_width(data)
     if placement not in ("left", "right"):
         return f"(min-width: {cap}px) {cap}px, 100vw" if cap else "100vw"
@@ -100,10 +100,13 @@ def responsive_image(source, data, placement):
     # the last source is the variant's own ladder, in the upload's format.
     ladder = picture.find_all("source")[-1]
     avif = picture.find("source", type="image/avif")
+    fallback = sizes(data, placement)
+    # Without intrinsic dimensions, auto sizing can impose a 300 × 150 placeholder.
+    auto_size = source.get("width") and source.get("height")
     return dict(
         source,
         src=picture.find("img")["src"],
         srcset=", ".join(ladder["srcset"].split(",\n")),
         avif_srcset=", ".join(avif["srcset"].split(",\n")) if avif else None,
-        sizes=sizes(data, placement),
+        sizes=f"auto, {fallback}" if auto_size else fallback,
     )
