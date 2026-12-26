@@ -313,6 +313,18 @@ export function imageSrc(data: PromoData): string {
   return stored;
 }
 
+export function imageDimensions(data: PromoData) {
+  const { image_scales: scales, image_field: field } = data;
+  if (!derivedAreCurrent(data) || typeof field !== 'string') return;
+  if (!scales || typeof scales !== 'object') return;
+  const entries = (scales as Record<string, unknown>)[field];
+  if (!Array.isArray(entries) || !entries[0]) return;
+  const { width, height } = entries[0];
+  if (Number.isInteger(width) && width > 0 && Number.isInteger(height) && height > 0) {
+    return { width, height };
+  }
+}
+
 export function hasImage(data: PromoData): boolean {
   return imageSrc(data) !== '';
 }

@@ -225,11 +225,6 @@
  * ticket 09's `image_source()` scales-or-no-scales branch is invisible here.
  * There is no wrapper box: the ratio goes on the `<img>` and the width is the
  * grid track above.
- *
- * The server `<img>` carries intrinsic `width`/`height` when the image
- * resolved to in-site scales and the canvas's never does (ticket 09), so the
- * size is STATED here rather than leant on — otherwise the two surfaces would
- * differ on exactly the images that have scales.
  */
 
 .promo .promo-image {
@@ -240,10 +235,8 @@
   display: block;
   width: 100%;
   height: auto;
-  /* `auto` and never a ratio: forcing one would crop the author's image by
-   * default. `object-fit` is inert until a theme sets a ratio, and is what
-   * makes that setting behave when it does. */
-  aspect-ratio: var(--promo-image-ratio, auto);
+  /* Plain auto would discard the ratio supplied by the width and height attributes. */
+  aspect-ratio: var(--promo-image-ratio, revert-layer);
   object-fit: cover;
   border-radius: var(--promo-image-radius, 0);
 }

@@ -221,10 +221,7 @@ class TestThePictureThroughThePipeline(ReferenceCaseTestCase):
         # somewhere different at every depth.
         assert "resolveuid" not in self.render(self.promo_node())
 
-    def test_scales_bring_the_intrinsic_size_the_canvas_cannot_have(self):
-        # Ticket 09: `width`/`height` appear only when scales resolved, and
-        # the editor's canvas never has them — which is why ticket 11 sizes
-        # `.promo-image` from the sheet instead of from these attributes.
+    def test_scales_bring_the_intrinsic_size(self):
         markup = self.render(self.promo_node())
         assert 'width="1"' in markup
         assert 'height="1"' in markup
@@ -235,7 +232,7 @@ class TestThePictureThroughThePipeline(ReferenceCaseTestCase):
 
     def test_sizes_follow_the_nodes_block_width(self):
         markup = self.render(self.promo_node(blockWidth="layout"))
-        assert 'sizes="(min-width: 1440px) calc((1440px - 2rem) / 2)' in markup
+        assert 'sizes="auto, (min-width: 1440px) calc((1440px - 2rem) / 2)' in markup
 
     def test_the_anatomy_is_the_fixture_s(self):
         # The attributes differ by construction — the fixture's `src` is a

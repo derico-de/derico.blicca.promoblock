@@ -202,10 +202,13 @@ touches:
 3. The public renderer picks the smallest of the site's picture variants
    (`small`, `medium`, `large` or `fullwidth`) that covers the width the
    image can get, derived from the block width and the placement, and puts
-   its `srcset` on the `<img>` with a matching `sizes`. When supplied by
-   `plone.namedfile`, the AVIF twin of that ladder goes into a `<source>` in
-   front. An SVG or an external image URL gets a plain `<img>`.
-4. The React renderer reads `image_url`. A freshly picked image that has not
+   its `srcset` on the `<img>`. With known dimensions, `sizes="auto, …"` lets
+   the browser use the actual image width, with the block width and placement
+   as a fallback. When `plone.namedfile` supplies AVIF, a `<source>` before
+   the `<img>` offers the same scales in that format. An SVG or an external
+   image URL gets a plain `<img>`.
+4. The React renderer reads `image_url` and reserves space using the matching
+   image dimensions from `image_scales`. A freshly picked image that has not
    been serialized yet is previewed from the reference itself, and
    `image_ref` lets the canvas tell a stale derived set from a fresh one.
 
@@ -254,7 +257,7 @@ example `--promo-title-size: var(--plone-text-2xl)`.
 | `--promo-border` | `none` | border on the block root |
 | `--promo-radius` | `0` | corner radius of the block root |
 | `--promo-image-width` | `1fr` | the image's grid track at `left` / `right` |
-| `--promo-image-ratio` | `auto` | `aspect-ratio` of the image box |
+| `--promo-image-ratio` | `revert-layer` | Keep the image's own aspect ratio |
 | `--promo-image-radius` | `0` | corner radius of the image |
 | `--promo-sticky-top` | `1rem` | distance from the top of the viewport for the sticky text style, e.g. below a sticky header |
 | `--promo-kicker-size` | `0.875rem` | kicker font size |
@@ -289,8 +292,8 @@ Notes:
   your own.
 - The copy width is always capped, so a centred promo at full block width
   does not run its text across the whole bleed.
-- The image ratio defaults to `auto`. Setting a ratio crops the image with
-  `object-fit: cover`.
+- Leave the ratio unset to reserve space from the image's `width` and `height`
+  before it loads. Setting a ratio crops the image with `object-fit: cover`.
 - The image width is a grid track, so `1fr`, `22rem` and `40%` all work.
 - The hover background is derived from whatever fill and text colour the
   theme set, so a theme that sets only the fill still gets a hover state.

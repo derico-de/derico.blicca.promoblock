@@ -12,5 +12,8 @@ class TestBrowser(e2e.BrowserScriptTestCase):
     # The checkout's e2e/ directory: src/derico/blicca/promoblock/browser_tests is five levels deep.
     e2e_dir = Path(__file__).parents[5] / "e2e"
 
+    def test_promo_image(self):
+        self.run_script("promo-image.e2e.js")
+
     def test_installed_blocks(self):
         self.run_script("installed-blocks.e2e.js", expect_blocks=("promo",))

@@ -42,6 +42,7 @@ import {
   action,
   cardLink,
   CTA_SLOTS,
+  imageDimensions,
   imageSrc,
   labelOf,
   text,
@@ -131,7 +132,7 @@ export function PromoView({ data = {}, isEditMode, placeholders }: PromoViewProp
     <div className="promo">
       {image ? (
         <picture className="promo-image">
-          <img src={image} alt="" decoding="async" loading="lazy" />
+          <img src={image} alt="" decoding="async" loading="lazy" {...imageDimensions(data)} />
         </picture>
       ) : null}
       {copy ? (
