@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0a13 (unreleased)
+## 1.0.0a13 (2026-12-27)
 
 
 - Promo images reserve their space before loading on the page and in the
