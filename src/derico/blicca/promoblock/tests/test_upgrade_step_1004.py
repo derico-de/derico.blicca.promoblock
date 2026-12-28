@@ -114,7 +114,9 @@ class TestUpgrade1004:
 
 class TestRenamePromoKeys:
     def test_finds_a_promo_nested_in_a_container(self):
-        tree = [{"type": "grid", "children": [{"type": "cell", "children": [promo(align="right")]}]}]
+        tree = [
+            {"type": "grid", "children": [{"type": "cell", "children": [promo(align="right")]}]}
+        ]
         assert rename_promo_keys(tree) is True
         assert tree[0]["children"][0]["children"][0] == promo(imagePlacement="right")
 
@@ -124,7 +126,9 @@ class TestRenamePromoKeys:
         assert blocks == {"abc": {"@type": "promo", "imagePlacement": "top"}}
 
     def test_a_new_key_wins_over_an_old_one(self):
-        node = promo(align="left", imagePlacement="right", copy_position="top", copyPosition="bottom")
+        node = promo(
+            align="left", imagePlacement="right", copy_position="top", copyPosition="bottom"
+        )
         rename_promo_keys(node)
         assert node == promo(imagePlacement="right", copyPosition="bottom")
 

@@ -160,8 +160,9 @@ class TestThePublishedBand(ReferenceCaseTestCase):
         # machinery owns them, so they are the wrapper's stamp and NOT our
         # markup. This is the assertion behind the README's "there is no
         # background property" — the band's ground arrives from the host's
-        # `data-style-theme` attribute and the custom properties of its definition, full-bleed, without
-        # the block minting a `--promo-bg` of its own.
+        # `data-style-theme` attribute and the custom properties of its
+        # definition, full-bleed, without the block minting a `--promo-bg`
+        # of its own.
         wrapper = html.fromstring(self.render(band_node()))
         required_classes = {
             "block",
@@ -171,8 +172,7 @@ class TestThePublishedBand(ReferenceCaseTestCase):
         assert required_classes <= set(wrapper.get("class", "").split())
         assert wrapper.get("data-style-theme") == "dark"
         assert not any(
-            name.startswith("has--backgroundColor--")
-            for name in wrapper.get("class", "").split()
+            name.startswith("has--backgroundColor--") for name in wrapper.get("class", "").split()
         )
         assert wrapper.get("data-block-type") == "promo"
         assert "--block-width: 100%" in wrapper.get("style", "")
