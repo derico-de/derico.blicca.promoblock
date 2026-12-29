@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0a15 (unreleased)
+## 1.0.0a15 (2026-12-29)
 
 
 - Show one promo per row in the README and illustrate all three vertical text
