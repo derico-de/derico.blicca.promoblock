@@ -3,7 +3,7 @@
 ## 1.0.0a15 (unreleased)
 
 
-- Nothing changed yet.
+- Show one promo per row in the README’s image placement examples.
 
 
 ## 1.0.0a14 (2026-12-29)
