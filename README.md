@@ -18,6 +18,16 @@ block package for Aurora, `@derico/aurora-promo-block`, that an Aurora
 frontend can use directly, see
 [Using the block in Aurora](#using-the-block-in-aurora).
 
+## Screenshots
+
+The image goes left, right, on top or below:
+
+![Four promos: image left, image right, image on top and image below the text](https://raw.githubusercontent.com/derico-de/derico.blicca.promoblock/main/docs/screenshots/image-placement.png)
+
+Beside the image, the text sits at the top, in the middle or at the bottom:
+
+![Three promos with the image left and the text at the top, in the middle and at the bottom](https://raw.githubusercontent.com/derico-de/derico.blicca.promoblock/main/docs/screenshots/text-position.png)
+
 ## Features
 
 - **Authored content.** Kicker, title, description, image, two actions and a
