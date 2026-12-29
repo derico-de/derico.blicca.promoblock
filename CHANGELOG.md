@@ -3,7 +3,8 @@
 ## 1.0.0a15 (unreleased)
 
 
-- Show one promo per row in the README’s image placement examples.
+- Show one promo per row in the README and illustrate all three vertical text
+  alignments with the image on either side.
 
 
 ## 1.0.0a14 (2026-12-29)
