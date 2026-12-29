@@ -24,9 +24,9 @@ The image goes left, right, on top or below:
 
 ![Four promos: image left, image right, image on top and image below the text](https://raw.githubusercontent.com/derico-de/derico.blicca.promoblock/main/docs/screenshots/image-placement.png)
 
-Beside the image, the text sits at the top, in the middle or at the bottom:
+With the image on either side, the text can align to the top, middle or bottom:
 
-![Three promos with the image left and the text at the top, in the middle and at the bottom](https://raw.githubusercontent.com/derico-de/derico.blicca.promoblock/main/docs/screenshots/text-position.png)
+![Six promos grouped by text alignment: top, middle and bottom, each with the image on the left and then on the right](https://raw.githubusercontent.com/derico-de/derico.blicca.promoblock/main/docs/screenshots/text-position.png)
 
 ## Features
 
